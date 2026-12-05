@@ -1,6 +1,6 @@
 Package: tspredit
 Title: Time Series Prediction with Integrated Tuning
-Version: 2.0.757
+Version: 2.0.767
 Authors@R: 
   c(    person(given = "Eduardo", family = "Ogasawara", role = c("aut", "ths", "cre"), 
                email = "eogasawara@ieee.org", comment = c(ORCID = "0000-0002-0466-0626")),
@@ -15,7 +15,7 @@ Authors@R:
         person(given = "Luciano", family = "Mello", role = "aut", email = "luciano.mello@aluno.cefet-rj.br"),
         person(given = "Rebecca", family = "Salles", role = "aut", email = "rebecca.salles@eic.cefet-rj.br"),
         person(given = "Vitoria", family = "Birindiba", role = "aut", email = "vitoria.birindiba@eic.cefet-rj.br"),
-        person(given = "CEFET/RJ", role = "cph")
+        person(given = "UFCIRJ", role = "cph")
   )
 Description: 
   Time series prediction is a critical task in data analysis, requiring not only the selection of appropriate models, but also suitable data preprocessing and tuning strategies. 
