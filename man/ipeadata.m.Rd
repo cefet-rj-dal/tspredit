@@ -8,7 +8,7 @@
 A data frame with up to 1019 rows and 23 columns. Each column corresponds to a different univariate monthly time series.
 }
 \source{
-\href{http://www.ipeadata.gov.br}{Ipea - Ipeadata Portal}, section "Most Requested Series", filtered by frequency "Monthly".
+\href{https://www.ipeadata.gov.br/}{Ipea - Ipeadata Portal}, section "Most Requested Series", filtered by frequency "Monthly".
 }
 \usage{
 data(ipeadata.m)
@@ -31,7 +31,7 @@ series <- ipeadata.m[[1]]
 ts.plot(series, ylab = "Value", xlab = "Month", main = "Ipea monthly example")
 }
 \references{
-Ipea (2017). \emph{Ipeadata – Macroeconomic and Regional Data}. Technical Report. \url{http://www.ipeadata.gov.br}
+Ipea (2017). \emph{Ipeadata – Macroeconomic and Regional Data}. Technical Report. \url{https://www.ipeadata.gov.br/}
 }
 \keyword{benchmark}
 \keyword{brazil}

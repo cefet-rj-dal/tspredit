@@ -110,8 +110,8 @@
 #' @format A data frame with up to 8,154 rows and 12 columns. Each column corresponds to a different univariate daily time series.
 #' @keywords datasets benchmark economics brazil
 #' @references
-#' Ipea (2017). *Ipeadata – Macroeconomic and Regional Data*. Technical Report. \url{http://www.ipeadata.gov.br}
-#' @source \href{http://www.ipeadata.gov.br}{Ipea - Ipeadata Portal}, section "Most Requested Series", filtered by frequency "Daily".
+#' Ipea (2017). *Ipeadata – Macroeconomic and Regional Data*. Technical Report. \url{https://www.ipeadata.gov.br/}
+#' @source \href{https://www.ipeadata.gov.br/}{Ipea - Ipeadata Portal}, section "Most Requested Series", filtered by frequency "Daily".
 #' @import daltoolbox
 #' @details
 #' Contains daily macroeconomic indicators frequently used in empirical forecasting. Series are cleaned with `na.omit`.
@@ -138,8 +138,8 @@
 #' @format A data frame with up to 1019 rows and 23 columns. Each column corresponds to a different univariate monthly time series.
 #' @keywords datasets benchmark economics brazil
 #' @references
-#' Ipea (2017). *Ipeadata – Macroeconomic and Regional Data*. Technical Report. \url{http://www.ipeadata.gov.br}
-#' @source \href{http://www.ipeadata.gov.br}{Ipea - Ipeadata Portal}, section "Most Requested Series", filtered by frequency "Monthly".
+#' Ipea (2017). *Ipeadata – Macroeconomic and Regional Data*. Technical Report. \url{https://www.ipeadata.gov.br/}
+#' @source \href{https://www.ipeadata.gov.br/}{Ipea - Ipeadata Portal}, section "Most Requested Series", filtered by frequency "Monthly".
 #' @import daltoolbox
 #' @details
 #' Contains monthly macroeconomic indicators; the last 12 observations are intended as a test set.

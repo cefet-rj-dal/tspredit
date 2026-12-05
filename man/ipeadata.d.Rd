@@ -8,7 +8,7 @@
 A data frame with up to 8,154 rows and 12 columns. Each column corresponds to a different univariate daily time series.
 }
 \source{
-\href{http://www.ipeadata.gov.br}{Ipea - Ipeadata Portal}, section "Most Requested Series", filtered by frequency "Daily".
+\href{https://www.ipeadata.gov.br/}{Ipea - Ipeadata Portal}, section "Most Requested Series", filtered by frequency "Daily".
 }
 \usage{
 data(ipeadata.d)
@@ -31,7 +31,7 @@ series <- ipeadata.d[[1]]
 ts.plot(series, ylab = "Value", xlab = "Day", main = "Ipea daily example")
 }
 \references{
-Ipea (2017). \emph{Ipeadata – Macroeconomic and Regional Data}. Technical Report. \url{http://www.ipeadata.gov.br}
+Ipea (2017). \emph{Ipeadata – Macroeconomic and Regional Data}. Technical Report. \url{https://www.ipeadata.gov.br/}
 }
 \keyword{benchmark}
 \keyword{brazil}
