@@ -16,15 +16,14 @@ knitr::opts_chunk$set(
 # <img src='https://raw.githubusercontent.com/cefet-rj-dal/tspredit/master/inst/logo.png' alt='TSPredIT package logo' align='centre' height='125' width='125'/> TSPredIT
 
 <!-- badges: start -->
-![GitHub Stars](https://img.shields.io/github/stars/cefet-rj-dal/tspredit?logo=Github)
+[![CRAN status](https://www.r-pkg.org/badges/version/tspredit)](https://CRAN.R-project.org/package=tspredit)
 ![CRAN Downloads](https://cranlogs.r-pkg.org/badges/tspredit)
+![GitHub Stars](https://img.shields.io/github/stars/cefet-rj-dal/tspredit?logo=Github)
 <!-- badges: end -->
 
 **TSPredIT** (Time Series Prediction with Integrated Tuning) is an R framework for time series forecasting workflows. Built on top of [DAL Toolbox](https://github.com/cefet-rj-dal/daltoolbox), it helps users move from a raw series to complete and reproducible forecasting pipelines.
 
 The package treats forecasting as a sequence of explicit decisions: how to represent a series, how to split it while preserving temporal order, whether to filter noise, whether to augment training windows, how to normalize values, which predictor to use, and how to compare forecasting protocols. This makes the package useful for teaching, experimentation, benchmark studies, and applied time series projects.
-
-Current package version in this repository: `2.0.707`.
 
 ---
 

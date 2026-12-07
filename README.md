@@ -5,9 +5,10 @@
 
 <!-- badges: start -->
 
+[![CRAN status](https://www.r-pkg.org/badges/version/tspredit)](https://CRAN.R-project.org/package=tspredit)
+![CRAN Downloads](https://cranlogs.r-pkg.org/badges/tspredit)
 ![GitHub
 Stars](https://img.shields.io/github/stars/cefet-rj-dal/tspredit?logo=Github)
-![CRAN Downloads](https://cranlogs.r-pkg.org/badges/tspredit)
 <!-- badges: end -->
 
 **TSPredIT** (Time Series Prediction with Integrated Tuning) is an R
@@ -22,8 +23,6 @@ whether to filter noise, whether to augment training windows, how to
 normalize values, which predictor to use, and how to compare forecasting
 protocols. This makes the package useful for teaching, experimentation,
 benchmark studies, and applied time series projects.
-
-Current package version in this repository: `2.0.757`.
 
 ------------------------------------------------------------------------
 
