@@ -54,8 +54,7 @@ spike (e.g. lag 12) enters the search;
 \item the order is chosen by rolling-origin cross-validation matched to the
 forecast horizon (out-of-sample sMAPE), not by the in-sample AICc proxy.
 }
-This is the canonical counterpart of the Python \code{pytspredit} \code{TsArima(auto="cv")}
-and is exported for reuse (e.g. by harbinger).
+Exported for reuse across the DAL ecosystem (e.g. by harbinger).
 }
 \examples{
 # Example: rolling-origin evaluation with multi-step prediction

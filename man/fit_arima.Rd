@@ -28,8 +28,7 @@ Selects the ARIMA \verb{(p, d, q)} order automatically and returns the
 fitted model -- the role of \code{forecast::auto.arima}. This is the univariate
 auto-fit entry point used by
 \code{\link[=ts_arima]{ts_arima()}} (constructor orders left \code{NULL} or set to \verb{(0, 0, 0)}), and is
-exported for standalone reuse (e.g. by harbinger). Its canonical counterpart is
-the exported \code{fit_arima()} in Python \code{pytspredit}.
+exported for standalone reuse (e.g. by harbinger).
 }
 \examples{
 x <- as.numeric(co2)[1:60]

@@ -19,8 +19,7 @@
 #'   \item the order is chosen by rolling-origin cross-validation matched to the
 #'     forecast horizon (out-of-sample sMAPE), not by the in-sample AICc proxy.
 #' }
-#' This is the canonical counterpart of the Python `pytspredit` `TsArima(auto="cv")`
-#' and is exported for reuse (e.g. by harbinger).
+#' Exported for reuse across the DAL ecosystem (e.g. by harbinger).
 #'@param p Optional integer autoregressive order (NULL or (0,0,0) -> automatic).
 #'@param d Optional integer differencing order (NULL or (0,0,0) -> automatic).
 #'@param q Optional integer moving-average order (NULL or (0,0,0) -> automatic).
@@ -78,8 +77,7 @@ ts_arima <- function(p = NULL, d = NULL, q = NULL, auto = "aicc",
 #' fitted model -- the role of `forecast::auto.arima`. This is the univariate
 #' auto-fit entry point used by
 #' [ts_arima()] (constructor orders left `NULL` or set to `(0, 0, 0)`), and is
-#' exported for standalone reuse (e.g. by harbinger). Its canonical counterpart is
-#' the exported `fit_arima()` in Python `pytspredit`.
+#' exported for standalone reuse (e.g. by harbinger).
 #'@param x Numeric vector: the training series.
 #'@param auto Selector: "aicc" (default, compact AICc search approximating
 #' `forecast::auto.arima`) or "cv" (**ARIMA++**: ACF/PACF-driven candidates plus

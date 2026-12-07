@@ -8,9 +8,8 @@
 #'@details The MODWT is a shift-invariant, undecimated wavelet transform implemented
 #' as a pyramid algorithm (Percival & Walden, 2000), with the wavelet/scaling filter
 #' coefficients (Daubechies, least-asymmetric, coiflet, best-localized) carried as
-#' internal constants. This function is a backport of the canonical Python `pytspredit`
-#' implementation; the two share the same algorithm and coefficients. Because the
-#' MODWT is a deterministic linear transform, parity is value-for-value (~5e-6). Note:
+#' internal constants. Because the MODWT is a deterministic linear transform, the
+#' decomposition is exactly invertible up to floating-point precision. Note:
 #' the published coiflet ('c6') coefficients are only approximately orthogonal, so c6
 #' reconstructs to ~1e-6 (as in any package).
 #'

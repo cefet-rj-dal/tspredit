@@ -13,10 +13,8 @@
 #' non-stationary signals: it extracts intrinsic mode functions by iterative sifting
 #' with cubic-spline envelopes (base R `stats::splinefun`) and boundary mirroring
 #' (Rilling et al. 2003). The ensemble engine (EEMD) averages the IMFs over
-#' noise-perturbed copies to mitigate mode mixing. This function is a backport of the
-#' canonical Python `pytspredit` implementation; the two share the same algorithm.
-#' Because EMD is adaptive and EEMD is stochastic, parity across implementations is
-#' assessed at the quality level (denoising outcome), not value-for-value. The
+#' noise-perturbed copies to mitigate mode mixing. Because EMD is adaptive and EEMD is
+#' stochastic, evaluation focuses on the denoising outcome. The
 #' improvement (++), with evidence: exact reconstruction and roughly three orders of
 #' magnitude faster than the ensemble `hht` reference at n ~ 2048.
 #'
@@ -59,8 +57,7 @@ ts_fil_emd <- function(engine = "emd", noise = 0.1, trials = 5, random_state = N
 
 # ---- Native EMD/EEMD core (shared by ts_fil_emd and ts_fil_remd) -------------
 
-# Interior local maxima / minima via derivative sign change (mirrors the Python
-# pytspredit.emd implementation this backports).
+# Interior local maxima / minima via derivative sign change.
 emd_extrema <- function(x) {
   d <- diff(x)
   right <- c(d, 0)
