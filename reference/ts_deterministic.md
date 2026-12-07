@@ -68,6 +68,12 @@ In other words, `ts_deterministic()` unifies both views for cases where
 the predictive mechanism is a rule, not a learner over lagged
 attributes.
 
+## References
+
+- Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and
+  Practice. Third Edition. OTexts. https://otexts.com/fpp3/ (naive and
+  seasonal naive benchmarks).
+
 ## Examples
 
 ``` r

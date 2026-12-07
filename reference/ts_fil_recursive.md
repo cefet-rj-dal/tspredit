@@ -22,6 +22,11 @@ ts_fil_recursive(filter)
 
 A `ts_fil_recursive` object.
 
+## References
+
+- Oppenheim AV, Schafer RW (2009). Discrete-Time Signal Processing.
+  Third Edition. Prentice Hall (first-order recursive IIR filtering).
+
 ## Examples
 
 ``` r

@@ -13,6 +13,11 @@ ts_fil_smooth()
 
 A `ts_fil_smooth` object.
 
+## References
+
+- Tukey JW (1977). Exploratory Data Analysis. Addison-Wesley (boxplot
+  outlier fences and resistant smoothing).
+
 ## Examples
 
 ``` r
