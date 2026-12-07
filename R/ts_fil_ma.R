@@ -5,6 +5,9 @@
 #'@return A `ts_fil_ma` object.
 #'
 #'@details Larger windows produce smoother series but may lag turning points.
+#'@references
+#' - Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice.
+#'   Third Edition. OTexts. https://otexts.com/fpp3/ (moving average smoothing).
 #'@examples
 #'# time series with noise
 #'library(daltoolbox)

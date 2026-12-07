@@ -32,3 +32,9 @@ y <- transform(filter, tsd$y)
 # plot
 plot_ts_pred(y=tsd$y, yadj=y)
 }
+\references{
+\itemize{
+\item Oppenheim AV, Schafer RW (2009). Discrete-Time Signal Processing.
+Third Edition. Prentice Hall (first-order recursive IIR filtering).
+}
+}

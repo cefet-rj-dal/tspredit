@@ -2,6 +2,9 @@
 #'@description Remove or reduce randomness (noise) using a robust smoothing
 #' strategy that first mitigates outliers and then smooths residual variation.
 #'@return A `ts_fil_smooth` object.
+#'@references
+#' - Tukey JW (1977). Exploratory Data Analysis. Addison-Wesley
+#'   (boxplot outlier fences and resistant smoothing).
 #'@examples
 #'# Robust smoothing with iterative outlier mitigation
 #' # Load package and example data

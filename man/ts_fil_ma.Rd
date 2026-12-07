@@ -34,3 +34,9 @@ y <- transform(filter, tsd$y)
 # plot
 plot_ts_pred(y=tsd$y, yadj=y)
 }
+\references{
+\itemize{
+\item Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice.
+Third Edition. OTexts. https://otexts.com/fpp3/ (moving average smoothing).
+}
+}

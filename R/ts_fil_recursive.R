@@ -4,6 +4,9 @@
 #' smoothing and mitigating autocorrelation.
 #'@param filter smoothing parameter. The larger the value, the greater the smoothing. The smaller the value, the less smoothing, and the resulting series shape is more similar to the original series.
 #'@return A `ts_fil_recursive` object.
+#'@references
+#' - Oppenheim AV, Schafer RW (2009). Discrete-Time Signal Processing.
+#'   Third Edition. Prentice Hall (first-order recursive IIR filtering).
 #'@examples
 #'# time series with noise
 #'library(daltoolbox)

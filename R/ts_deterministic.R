@@ -32,6 +32,10 @@
 #' identify the next state in a periodic cycle. When omitted, the smallest
 #' non-ambiguous context is inferred from the learned cycle.
 #'@return A `ts_deterministic` object.
+#'@references
+#' - Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice.
+#'   Third Edition. OTexts. https://otexts.com/fpp3/ (naive and seasonal naive
+#'   benchmarks).
 #'@examples
 #'series <- c(4, 5, 6, 7, 1, 2, 3)
 #'model <- ts_deterministic("periodic", period = 7)

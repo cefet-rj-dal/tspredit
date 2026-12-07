@@ -85,10 +85,9 @@ prediction
 Forecasting and Control. Wiley.
 \item Hyndman RJ, Athanasopoulos G (2021). Forecasting: Principles and Practice.
 Third Edition. OTexts. https://otexts.com/fpp3/
-\item Ogasawara E, Pereira ACM, Bernardes GFR, Brandão AAF, Albuquerque MP
-(2010). Adaptive normalization: A novel data normalization approach for
-non-stationary time series. IJCNN.
-\item Local WARMA manuscript used as implementation reference:
-2026_04_SBBD_WARMA.pdf.
+\item Ogasawara, E., Martinez, L. C., De Oliveira, D., Zimbrão, G., Pappa, G. L.,
+Mattoso, M. (2010). Adaptive Normalization: A novel data normalization
+approach for non-stationary time series. IJCNN.
+doi:10.1109/IJCNN.2010.5596746
 }
 }

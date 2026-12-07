@@ -29,3 +29,9 @@ y <- transform(filter, tsd$y)
 # Compare original vs smoothed series
 plot_ts_pred(y = tsd$y, yadj = y)
 }
+\references{
+\itemize{
+\item Tukey JW (1977). Exploratory Data Analysis. Addison-Wesley
+(boxplot outlier fences and resistant smoothing).
+}
+}
