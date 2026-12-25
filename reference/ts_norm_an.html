@@ -9,7 +9,7 @@ distribution over time (optionally over a trailing window)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tspredit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.787</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.788</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,9 +44,9 @@ distribution over time (optionally over a trailing window).</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ts_norm_an</span><span class="op">(</span></span>
 <span>  outliers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/outliers_boxplot.html" class="external-link">outliers_boxplot</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  nw <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  average <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"ema"</span><span class="op">)</span>,</span>
+<span>  average <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"ema"</span>, <span class="st">"last"</span><span class="op">)</span>,</span>
 <span>  operation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"divide"</span>, <span class="st">"subtract"</span>, <span class="st">"softdivide"</span>, <span class="st">"asinh"</span><span class="op">)</span>,</span>
-<span>  scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sd"</span>, <span class="st">"mad"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>  scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sd"</span>, <span class="st">"mad"</span>, <span class="st">"diff_mad"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  lambda <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  epsilon <span class="op">=</span> <span class="fl">1e-08</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -65,7 +65,8 @@ distribution over time (optionally over a trailing window).</p>
 
 
 <dt id="arg-average">average<a class="anchor" aria-label="anchor" href="#arg-average"></a></dt>
-<dd><p>Character. Adaptive reference statistic: <code>"mean"</code> or <code>"ema"</code>.</p></dd>
+<dd><p>Character. Adaptive reference statistic: <code>"mean"</code>, <code>"ema"</code>,
+or <code>"last"</code> (the final observed value of each input window).</p></dd>
 
 
 <dt id="arg-operation">operation<a class="anchor" aria-label="anchor" href="#arg-operation"></a></dt>
@@ -75,7 +76,7 @@ distribution over time (optionally over a trailing window).</p>
 
 <dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
 <dd><p>Character. Local scale estimator used by the hybrid operators:
-<code>"sd"</code>, <code>"mad"</code>, or <code>"none"</code>.</p></dd>
+<code>"sd"</code>, <code>"mad"</code>, <code>"diff_mad"</code> (MAD of recent first differences), or <code>"none"</code>.</p></dd>
 
 
 <dt id="arg-lambda">lambda<a class="anchor" aria-label="anchor" href="#arg-lambda"></a></dt>
@@ -110,7 +111,11 @@ supervised window passed to <code><a href="https://rdrr.io/pkg/daltoolbox/man/fi
 sliding window produced by <code><a href="ts_data.html">ts_data()</a></code>, the terminal <code>t0</code> position is part of
 the same window-wise reference used for the transformation.</p>
 <p>The adaptive reference \(\mu\) is estimated either by a simple mean or by an
-exponentially weighted mean (<code>average = "ema"</code>). The hybrid operators
+exponentially weighted mean (<code>average = "ema"</code>), or is the last observed
+value (<code>average = "last"</code>). With <code>average = "last"</code>,
+<code>scale = "diff_mad"</code>, <code>operation = "softdivide"</code>, and <code>lambda = 0</code>, the
+transformed target is a locally scaled change from the last observation.
+The hybrid operators
 additionally use a local scale estimate <code>s</code> based on either the standard
 deviation or the MAD.</p>
     </div>

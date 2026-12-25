@@ -9,9 +9,9 @@ distribution over time (optionally over a trailing window).
 ts_norm_an(
   outliers = outliers_boxplot(),
   nw = 0,
-  average = c("mean", "ema"),
+  average = c("mean", "ema", "last"),
   operation = c("divide", "subtract", "softdivide", "asinh"),
-  scale = c("sd", "mad", "none"),
+  scale = c("sd", "mad", "diff_mad", "none"),
   lambda = 1,
   epsilon = 1e-08
 )
@@ -30,7 +30,8 @@ ts_norm_an(
 
 - average:
 
-  Character. Adaptive reference statistic: `"mean"` or `"ema"`.
+  Character. Adaptive reference statistic: `"mean"`, `"ema"`, or
+  `"last"` (the final observed value of each input window).
 
 - operation:
 
@@ -40,7 +41,7 @@ ts_norm_an(
 - scale:
 
   Character. Local scale estimator used by the hybrid operators: `"sd"`,
-  `"mad"`, or `"none"`.
+  `"mad"`, `"diff_mad"` (MAD of recent first differences), or `"none"`.
 
 - lambda:
 
@@ -88,9 +89,12 @@ the terminal `t0` position is part of the same window-wise reference
 used for the transformation.
 
 The adaptive reference \\\mu\\ is estimated either by a simple mean or
-by an exponentially weighted mean (`average = "ema"`). The hybrid
-operators additionally use a local scale estimate `s` based on either
-the standard deviation or the MAD.
+by an exponentially weighted mean (`average = "ema"`), or is the last
+observed value (`average = "last"`). With `average = "last"`,
+`scale = "diff_mad"`, `operation = "softdivide"`, and `lambda = 0`, the
+transformed target is a locally scaled change from the last observation.
+The hybrid operators additionally use a local scale estimate `s` based
+on either the standard deviation or the MAD.
 
 ## References
 

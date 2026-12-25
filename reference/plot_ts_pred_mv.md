@@ -96,9 +96,6 @@ The intended workflow is:
 library(daltoolbox)
 #> 
 #> Attaching package: ‘daltoolbox’
-#> The following objects are masked from ‘package:tspredit’:
-#> 
-#>     plot_series, plot_ts, plot_ts_pred
 #> The following object is masked from ‘package:base’:
 #> 
 #>     transform
