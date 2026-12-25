@@ -27,6 +27,9 @@
 #'@param max_order Cap for ACF/PACF-driven candidate lags (ARIMA++).
 #'@param cv_folds Number of rolling origins for the CV selection (ARIMA++).
 #'@param horizon CV horizon (ARIMA++); NULL -> the detected seasonal period.
+#'@param metric CV selection metric for `auto = "cv"` (ARIMA++): `"smape"`
+#'  (default, out-of-sample sMAPE) or `"mase"` (mean absolute scaled error,
+#'  scaled by the in-sample naive one-step error of each training split).
 #'
 #'@return A `ts_arima` object (S3), which inherits from `ts_reg`.
 #'
@@ -54,7 +57,9 @@
 #'ev_test
 #'@export
 ts_arima <- function(p = NULL, d = NULL, q = NULL, auto = "aicc",
-                     max_order = 12, cv_folds = 2, horizon = NULL) {
+                     max_order = 12, cv_folds = 2, horizon = NULL,
+                     metric = c("smape", "mase")) {
+  metric <- match.arg(metric)
   obj <- ts_reg()
   obj$p <- p
   obj$d <- d
@@ -63,6 +68,7 @@ ts_arima <- function(p = NULL, d = NULL, q = NULL, auto = "aicc",
   obj$max_order <- max_order
   obj$cv_folds <- cv_folds
   obj$horizon <- horizon
+  obj$metric <- metric
   specified <- !is.null(p) && !is.null(d) && !is.null(q)
   auto_zero <- specified && p == 0 && d == 0 && q == 0  # (0,0,0) = auto-fit sentinel
   obj$manual_order <- specified && !auto_zero
@@ -85,6 +91,8 @@ ts_arima <- function(p = NULL, d = NULL, q = NULL, auto = "aicc",
 #'@param max_order Cap for the ACF/PACF-driven candidate lags (ARIMA++).
 #'@param cv_folds Number of rolling origins for the CV selection (ARIMA++).
 #'@param horizon CV horizon (ARIMA++); NULL -> the detected seasonal period.
+#'@param metric CV selection metric for `auto = "cv"`: `"smape"` (default) or
+#'  `"mase"`.
 #'@return A list with `order` (the selected `c(p, d, q)`), `include_mean`, and the
 #' fitted `model` (a `stats::arima` object).
 #'@examples
@@ -93,10 +101,12 @@ ts_arima <- function(p = NULL, d = NULL, q = NULL, auto = "aicc",
 #' sel$order
 #'@export
 fit_arima <- function(x, auto = "aicc", max_order = 12, cv_folds = 2,
-                      horizon = NULL) {
+                      horizon = NULL, metric = c("smape", "mase")) {
+  metric <- match.arg(metric)
   x <- as.numeric(x)
   if (identical(auto, "cv")) {
-    arima_auto_cv(x, max_order = max_order, folds = cv_folds, horizon = horizon)
+    arima_auto_cv(x, max_order = max_order, folds = cv_folds, horizon = horizon,
+                  metric = metric)
   } else {
     arima_auto_aicc(x)
   }
@@ -182,8 +192,20 @@ arima_fit <- function(x, order, include_mean, xreg = NULL) {
 
 arima_smape <- function(a, p) mean(2 * abs(a - p) / (abs(a) + abs(p) + 1e-9))
 
-# Rolling-origin CV error matched to the forecast horizon (mean multi-step sMAPE).
-arima_cv_error <- function(x, order, include_mean, folds, horizon) {
+# Mean Absolute Scaled Error: forecast MAE scaled by the in-sample naive
+# one-step MAE of the training split. NA when the scale is undefined (flat
+# prefix), so the caller can skip that fold.
+arima_mase <- function(a, p, train) {
+  scale_naive <- mean(abs(diff(train)))
+  if (!is.finite(scale_naive) || scale_naive <= 0) return(NA_real_)
+  mean(abs(a - p)) / scale_naive
+}
+
+# Rolling-origin CV error matched to the forecast horizon (mean multi-step
+# sMAPE by default, or MASE when metric = "mase").
+arima_cv_error <- function(x, order, include_mean, folds, horizon,
+                           metric = c("smape", "mase")) {
+  metric <- match.arg(metric)
   x <- as.numeric(x)
   n <- length(x)
   need <- sum(order) + 2
@@ -198,13 +220,17 @@ arima_cv_error <- function(x, order, include_mean, folds, horizon) {
     pr <- tryCatch(as.numeric(predict(fit, n.ahead = horizon)$pred),
                    error = function(e) NULL)
     if (is.null(pr)) return(NA_real_)
-    errs <- c(errs, arima_smape(x[(cut + 1):(cut + horizon)], pr))
+    a <- x[(cut + 1):(cut + horizon)]
+    e <- if (metric == "mase") arima_mase(a, pr, x[1:cut]) else arima_smape(a, pr)
+    if (is.finite(e)) errs <- c(errs, e)
   }
   if (!length(errs)) NA_real_ else mean(errs)
 }
 
 # ARIMA++ : ACF/PACF-driven candidates + horizon-matched rolling-origin CV.
-arima_auto_cv <- function(x, max_order = 12, folds = 2, horizon = NULL) {
+arima_auto_cv <- function(x, max_order = 12, folds = 2, horizon = NULL,
+                          metric = c("smape", "mase")) {
+  metric <- match.arg(metric)
   x <- as.numeric(x)
   d <- arima_ndiffs(x)
   im <- (d == 0)
@@ -214,7 +240,7 @@ arima_auto_cv <- function(x, max_order = 12, folds = 2, horizon = NULL) {
   for (p in cand$p) {
     for (q in cand$q) {
       if ((p == 0 && q == 0) || (p + q > max_order + 3)) next
-      e <- arima_cv_error(x, c(p, d, q), im, folds, h)
+      e <- arima_cv_error(x, c(p, d, q), im, folds, h, metric = metric)
       if (!is.na(e) && (is.null(best) || e < best$err)) best <- list(err = e, order = c(p, d, q))
     }
   }
@@ -266,7 +292,8 @@ fit.ts_arima <- function(obj, x, y = NULL, ...) {
     obj$model <- arima_fit(x, c(obj$p, obj$d, obj$q), obj$include_mean)
   } else {
     sel <- fit_arima(x, auto = obj$auto, max_order = obj$max_order,
-                     cv_folds = obj$cv_folds, horizon = obj$horizon)
+                     cv_folds = obj$cv_folds, horizon = obj$horizon,
+                     metric = if (is.null(obj$metric)) "smape" else obj$metric)
     obj$p <- sel$order[1]
     obj$d <- sel$order[2]
     obj$q <- sel$order[3]
