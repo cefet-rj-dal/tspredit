@@ -3,11 +3,12 @@
 #' distribution over time (optionally over a trailing window).
 #'@param outliers Indicate outliers transformation class. NULL can avoid outliers removal.
 #'@param nw integer: window size.
-#'@param average Character. Adaptive reference statistic: `"mean"` or `"ema"`.
+#'@param average Character. Adaptive reference statistic: `"mean"`, `"ema"`,
+#' or `"last"` (the final observed value of each input window).
 #'@param operation Character. Adaptive normalization operator:
 #' `"divide"`, `"subtract"`, `"softdivide"`, or `"asinh"`.
 #'@param scale Character. Local scale estimator used by the hybrid operators:
-#' `"sd"`, `"mad"`, or `"none"`.
+#' `"sd"`, `"mad"`, `"diff_mad"` (MAD of recent first differences), or `"none"`.
 #'@param lambda Numeric. Weight assigned to the adaptive level term inside the
 #' hybrid reference scale.
 #'@param epsilon Numeric. Positive floor used to stabilize near-zero
@@ -36,7 +37,11 @@
 #' the same window-wise reference used for the transformation.
 #'
 #' The adaptive reference \eqn{\mu} is estimated either by a simple mean or by an
-#' exponentially weighted mean (`average = "ema"`). The hybrid operators
+#' exponentially weighted mean (`average = "ema"`), or is the last observed
+#' value (`average = "last"`). With `average = "last"`,
+#' `scale = "diff_mad"`, `operation = "softdivide"`, and `lambda = 0`, the
+#' transformed target is a locally scaled change from the last observation.
+#' The hybrid operators
 #' additionally use a local scale estimate `s` based on either the standard
 #' deviation or the MAD.
 #'
@@ -89,9 +94,9 @@
 ts_norm_an <- function(
   outliers = outliers_boxplot(),
   nw = 0,
-  average = c("mean", "ema"),
+  average = c("mean", "ema", "last"),
   operation = c("divide", "subtract", "softdivide", "asinh"),
-  scale = c("sd", "mad", "none"),
+  scale = c("sd", "mad", "diff_mad", "none"),
   lambda = 1,
   epsilon = 1e-8
 ) {
@@ -141,12 +146,20 @@ ts_norm_an <- function(
   obj$center_fun <- switch(
     average,
     mean = mean,
-    ema = emean
+    ema = emean,
+    last = function(data, na.rm = FALSE) tail(data, 1L)
   )
   obj$scale_fun <- switch(
     scale,
     sd = stats::sd,
     mad = stats::mad,
+    diff_mad = function(data, na.rm = FALSE) {
+      changes <- diff(data)
+      local_scale <- stats::mad(changes)
+      if (!is.finite(local_scale) || local_scale < epsilon)
+        local_scale <- sqrt(mean(changes^2))
+      if (!is.finite(local_scale) || local_scale < epsilon) 1 else local_scale
+    },
     none = function(data, na.rm = FALSE) 0
   )
   obj$operators <- list(

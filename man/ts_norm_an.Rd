@@ -7,9 +7,9 @@
 ts_norm_an(
   outliers = outliers_boxplot(),
   nw = 0,
-  average = c("mean", "ema"),
+  average = c("mean", "ema", "last"),
   operation = c("divide", "subtract", "softdivide", "asinh"),
-  scale = c("sd", "mad", "none"),
+  scale = c("sd", "mad", "diff_mad", "none"),
   lambda = 1,
   epsilon = 1e-08
 )
@@ -19,13 +19,14 @@ ts_norm_an(
 
 \item{nw}{integer: window size.}
 
-\item{average}{Character. Adaptive reference statistic: \code{"mean"} or \code{"ema"}.}
+\item{average}{Character. Adaptive reference statistic: \code{"mean"}, \code{"ema"},
+or \code{"last"} (the final observed value of each input window).}
 
 \item{operation}{Character. Adaptive normalization operator:
 \code{"divide"}, \code{"subtract"}, \code{"softdivide"}, or \code{"asinh"}.}
 
 \item{scale}{Character. Local scale estimator used by the hybrid operators:
-\code{"sd"}, \code{"mad"}, or \code{"none"}.}
+\code{"sd"}, \code{"mad"}, \code{"diff_mad"} (MAD of recent first differences), or \code{"none"}.}
 
 \item{lambda}{Numeric. Weight assigned to the adaptive level term inside the
 hybrid reference scale.}
@@ -63,7 +64,11 @@ sliding window produced by \code{ts_data()}, the terminal \code{t0} position is 
 the same window-wise reference used for the transformation.
 
 The adaptive reference \eqn{\mu} is estimated either by a simple mean or by an
-exponentially weighted mean (\code{average = "ema"}). The hybrid operators
+exponentially weighted mean (\code{average = "ema"}), or is the last observed
+value (\code{average = "last"}). With \code{average = "last"},
+\code{scale = "diff_mad"}, \code{operation = "softdivide"}, and \code{lambda = 0}, the
+transformed target is a locally scaled change from the last observation.
+The hybrid operators
 additionally use a local scale estimate \code{s} based on either the standard
 deviation or the MAD.
 }
