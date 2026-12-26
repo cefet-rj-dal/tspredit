@@ -25,7 +25,7 @@
 #'@param q Optional integer moving-average order (NULL or (0,0,0) -> automatic).
 #'@param auto Automatic selector when orders are NULL: "aicc" (default) or "cv".
 #'@param max_order Cap for ACF/PACF-driven candidate lags (ARIMA++).
-#'@param cv_folds Number of rolling origins for the CV selection (ARIMA++).
+#'@param cv_folds Number of rolling origins for the CV selection (ARIMA++); default 3.
 #'@param horizon CV horizon (ARIMA++); NULL -> the detected seasonal period.
 #'@param metric CV selection metric for `auto = "cv"` (ARIMA++): `"smape"`
 #'  (default, out-of-sample sMAPE) or `"mase"` (mean absolute scaled error,
@@ -57,7 +57,7 @@
 #'ev_test
 #'@export
 ts_arima <- function(p = NULL, d = NULL, q = NULL, auto = "aicc",
-                     max_order = 12, cv_folds = 2, horizon = NULL,
+                     max_order = 12, cv_folds = 3, horizon = NULL,
                      metric = c("smape", "mase")) {
   metric <- match.arg(metric)
   obj <- ts_reg()
@@ -89,7 +89,7 @@ ts_arima <- function(p = NULL, d = NULL, q = NULL, auto = "aicc",
 #' `forecast::auto.arima`) or "cv" (**ARIMA++**: ACF/PACF-driven candidates plus
 #' horizon-matched rolling-origin cross-validation).
 #'@param max_order Cap for the ACF/PACF-driven candidate lags (ARIMA++).
-#'@param cv_folds Number of rolling origins for the CV selection (ARIMA++).
+#'@param cv_folds Number of rolling origins for the CV selection (ARIMA++); default 3.
 #'@param horizon CV horizon (ARIMA++); NULL -> the detected seasonal period.
 #'@param metric CV selection metric for `auto = "cv"`: `"smape"` (default) or
 #'  `"mase"`.
@@ -100,7 +100,7 @@ ts_arima <- function(p = NULL, d = NULL, q = NULL, auto = "aicc",
 #' sel <- fit_arima(x)
 #' sel$order
 #'@export
-fit_arima <- function(x, auto = "aicc", max_order = 12, cv_folds = 2,
+fit_arima <- function(x, auto = "aicc", max_order = 12, cv_folds = 3,
                       horizon = NULL, metric = c("smape", "mase")) {
   metric <- match.arg(metric)
   x <- as.numeric(x)
@@ -228,7 +228,7 @@ arima_cv_error <- function(x, order, include_mean, folds, horizon,
 }
 
 # ARIMA++ : ACF/PACF-driven candidates + horizon-matched rolling-origin CV.
-arima_auto_cv <- function(x, max_order = 12, folds = 2, horizon = NULL,
+arima_auto_cv <- function(x, max_order = 12, folds = 3, horizon = NULL,
                           metric = c("smape", "mase")) {
   metric <- match.arg(metric)
   x <- as.numeric(x)

@@ -4,7 +4,14 @@
 \alias{fit_arima}
 \title{Automatic ARIMA fit}
 \usage{
-fit_arima(x, auto = "aicc", max_order = 12, cv_folds = 2, horizon = NULL)
+fit_arima(
+  x,
+  auto = "aicc",
+  max_order = 12,
+  cv_folds = 3,
+  horizon = NULL,
+  metric = c("smape", "mase")
+)
 }
 \arguments{
 \item{x}{Numeric vector: the training series.}
@@ -15,9 +22,12 @@ horizon-matched rolling-origin cross-validation).}
 
 \item{max_order}{Cap for the ACF/PACF-driven candidate lags (ARIMA++).}
 
-\item{cv_folds}{Number of rolling origins for the CV selection (ARIMA++).}
+\item{cv_folds}{Number of rolling origins for the CV selection (ARIMA++); default 3.}
 
 \item{horizon}{CV horizon (ARIMA++); NULL -> the detected seasonal period.}
+
+\item{metric}{CV selection metric for \code{auto = "cv"}: \code{"smape"} (default) or
+\code{"mase"}.}
 }
 \value{
 A list with \code{order} (the selected \code{c(p, d, q)}), \code{include_mean}, and the

@@ -147,7 +147,7 @@ ts_norm_an <- function(
     average,
     mean = mean,
     ema = emean,
-    last = function(data, na.rm = FALSE) tail(data, 1L)
+    last = function(data, na.rm = FALSE) utils::tail(data, 1L)
   )
   obj$scale_fun <- switch(
     scale,

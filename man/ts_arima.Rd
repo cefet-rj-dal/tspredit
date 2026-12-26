@@ -10,8 +10,9 @@ ts_arima(
   q = NULL,
   auto = "aicc",
   max_order = 12,
-  cv_folds = 2,
-  horizon = NULL
+  cv_folds = 3,
+  horizon = NULL,
+  metric = c("smape", "mase")
 )
 }
 \arguments{
@@ -25,9 +26,13 @@ ts_arima(
 
 \item{max_order}{Cap for ACF/PACF-driven candidate lags (ARIMA++).}
 
-\item{cv_folds}{Number of rolling origins for the CV selection (ARIMA++).}
+\item{cv_folds}{Number of rolling origins for the CV selection (ARIMA++); default 3.}
 
 \item{horizon}{CV horizon (ARIMA++); NULL -> the detected seasonal period.}
+
+\item{metric}{CV selection metric for \code{auto = "cv"} (ARIMA++): \code{"smape"}
+(default, out-of-sample sMAPE) or \code{"mase"} (mean absolute scaled error,
+scaled by the in-sample naive one-step error of each training split).}
 }
 \value{
 A \code{ts_arima} object (S3), which inherits from \code{ts_reg}.
