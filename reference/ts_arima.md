@@ -16,8 +16,9 @@ ts_arima(
   q = NULL,
   auto = "aicc",
   max_order = 12,
-  cv_folds = 2,
-  horizon = NULL
+  cv_folds = 3,
+  horizon = NULL,
+  metric = c("smape", "mase")
 )
 ```
 
@@ -45,11 +46,17 @@ ts_arima(
 
 - cv_folds:
 
-  Number of rolling origins for the CV selection (ARIMA++).
+  Number of rolling origins for the CV selection (ARIMA++); default 3.
 
 - horizon:
 
   CV horizon (ARIMA++); NULL -\> the detected seasonal period.
+
+- metric:
+
+  CV selection metric for `auto = "cv"` (ARIMA++): `"smape"` (default,
+  out-of-sample sMAPE) or `"mase"` (mean absolute scaled error, scaled
+  by the in-sample naive one-step error of each training split).
 
 ## Value
 

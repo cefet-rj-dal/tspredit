@@ -10,7 +10,14 @@ for standalone reuse (e.g. by harbinger).
 ## Usage
 
 ``` r
-fit_arima(x, auto = "aicc", max_order = 12, cv_folds = 2, horizon = NULL)
+fit_arima(
+  x,
+  auto = "aicc",
+  max_order = 12,
+  cv_folds = 3,
+  horizon = NULL,
+  metric = c("smape", "mase")
+)
 ```
 
 ## Arguments
@@ -31,11 +38,16 @@ fit_arima(x, auto = "aicc", max_order = 12, cv_folds = 2, horizon = NULL)
 
 - cv_folds:
 
-  Number of rolling origins for the CV selection (ARIMA++).
+  Number of rolling origins for the CV selection (ARIMA++); default 3.
 
 - horizon:
 
   CV horizon (ARIMA++); NULL -\> the detected seasonal period.
+
+- metric:
+
+  CV selection metric for `auto = "cv"`: `"smape"` (default) or
+  `"mase"`.
 
 ## Value
 
