@@ -1,18 +1,18 @@
-## Adaptive Asinh Normalization
+## Adaptive Variance-Stabilizing Normalization
 
 About the technique
 
-- Adaptive asinh normalization applies an inverse-hyperbolic-sine contrast around the adaptive local level.
-- It is useful when the analyst wants a transformation that is approximately linear near zero and progressively log-like for larger magnitudes.
-- Within the adaptive-normalization family implemented by `ts_norm_an()`, this corresponds to `operation = "asinh"`.
-- The adaptive reference is estimated on the full supervised window, so the nonlinear contrast is computed over the same complete window that reaches the downstream model.
+- Adaptive variance-stabilizing normalization applies an inverse-hyperbolic-sine contrast around the adaptive local level, using a level-tied knee `a = max(R0^(1-pi) * |mu|^pi, kappa * S_floor)`.
+- It is approximately linear near the reference level (the subtractive limit, `pi -> 0`) and progressively log-like for larger moves (the divisive limit, `pi -> 1`), with no singularity when the level is close to zero.
+- Within the adaptive-normalization family implemented by `ts_norm_an()`, this corresponds to `operation = "stab"`.
+- The variance exponent `pi` is estimated causally from the training windows (unless a fixed `stab_pi` is supplied), so the operator leans additive for homoscedastic series and relative for multiplicative ones on its own.
 
-Didactic goal: understand a smooth nonlinear alternative that connects additive and multiplicative interpretations without a hard switch.
+Didactic goal: understand a smooth nonlinear operator that interpolates between additive and multiplicative normalization without a hard switch, and that stays finite near zero.
 
 
 ``` r
 source(url("https://raw.githubusercontent.com/cefet-rj-dal/tspredit/main/examples/seed.R"))
-# Adaptive Asinh Normalization
+# Adaptive Variance-Stabilizing Normalization
 
 # Installing the package (if needed)
 #install.packages("tspredit")
@@ -23,8 +23,30 @@ We start by loading the packages used throughout this example.
 
 ``` r
 library(daltoolbox)
+```
+
+```
+## Warning: package 'daltoolbox' was built under R version 4.5.3
+```
+
+```
+## 
+## Attaching package: 'daltoolbox'
+```
+
+```
+## The following object is masked from 'package:base':
+## 
+##     transform
+```
+
+``` r
 library(tspredit)
 library(ggplot2)
+```
+
+```
+## Warning: package 'ggplot2' was built under R version 4.5.3
 ```
 
 We load the example series that will be used throughout the demonstration.
@@ -42,7 +64,7 @@ for all normalization examples in this folder.
 plot_ts(x = tsd$x, y = tsd$y) + theme(text = element_text(size = 16))
 ```
 
-![plot of chunk unnamed-chunk-4](fig/08-adaptive-asinh-normalization/unnamed-chunk-4-1.png)
+![plot of chunk unnamed-chunk-4](fig/08-adaptive-stab-normalization/unnamed-chunk-4-1.png)
 
 The next step organizes the series into sliding windows, which is the tabular
 representation used by the later transformations and models.
@@ -79,12 +101,12 @@ summary(ts[, 10])
 ##  Max.   : 0.99460
 ```
 
-We now apply the adaptive asinh operator and compare the supervised target
-column (`t0`) before and after the transformation.
+We now apply the adaptive variance-stabilizing operator and compare the
+supervised target column (`t0`) before and after the transformation.
 
 
 ``` r
-preproc <- ts_norm_an(operation = "asinh", scale = "sd", lambda = 1)
+preproc <- ts_norm_an(operation = "stab", scale = "sd", lambda = 1)
 set_example_seed()
 preproc <- fit(preproc, ts)
 tst <- transform(preproc, ts)
@@ -93,13 +115,13 @@ ts_head(tst, 3)
 
 ```
 ##             t9        t8        t7        t6        t5        t4        t3
-## [1,] 0.1889821 0.3112798 0.4165162 0.4975591 0.5545796 0.5897382 0.6048267
-## [2,] 0.2930737 0.3961639 0.4759068 0.5321998 0.5669808 0.5819227 0.5778068
-## [3,] 0.3917985 0.4712439 0.5273694 0.5620632 0.5769710 0.5728644 0.5495279
+## [1,] 0.1424042 0.2712631 0.3922390 0.4977226 0.5811013 0.6371770 0.6624736
+## [2,] 0.2400762 0.3610265 0.4665015 0.5498825 0.6059641 0.6312647 0.6242193
+## [3,] 0.3540252 0.4594978 0.5428788 0.5989615 0.6242628 0.6172172 0.5782603
 ##             t2        t1        t0
-## [1,] 0.6006714 0.5770424 0.5326703
-## [2,] 0.5544154 0.5105525 0.4442920
-## [3,] 0.5057825 0.4397384 0.3499586
+## [1,] 0.6554294 0.6164789 0.5480303
+## [2,] 0.5852634 0.5168096 0.4231175
+## [3,] 0.5098056 0.4161143 0.3030509
 ```
 
 ``` r
@@ -107,13 +129,13 @@ summary(tst[, 10])
 ```
 
 ```
-##        t0         
-##  Min.   :0.00567  
-##  1st Qu.:0.15484  
-##  Median :0.43082  
-##  Mean   :0.44802  
-##  3rd Qu.:0.69932  
-##  Max.   :1.00000
+##        t0          
+##  Min.   :0.001741  
+##  1st Qu.:0.114528  
+##  Median :0.402986  
+##  Mean   :0.443818  
+##  3rd Qu.:0.758511  
+##  Max.   :1.000000
 ```
 
 ``` r
@@ -129,12 +151,12 @@ plot_ts_pred(
 ) + theme(text = element_text(size = 16))
 ```
 
-![plot of chunk unnamed-chunk-6](fig/08-adaptive-asinh-normalization/unnamed-chunk-6-1.png)
+![plot of chunk unnamed-chunk-6](fig/08-adaptive-stab-normalization/unnamed-chunk-6-1.png)
 
 What to observe
 
-- Near zero, the transformed target stays close to an additive contrast.
-- For larger deviations, the transformation becomes progressively more log-like without switching abruptly.
+- Near the reference level, the transformed target stays close to an additive contrast.
+- For larger deviations, the transformation becomes progressively more log-like without switching abruptly, and it never diverges even when the local level approaches zero.
 
 References
 

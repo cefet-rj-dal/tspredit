@@ -1,17 +1,17 @@
-## Adaptive Asinh Normalization
+## Adaptive Variance-Stabilizing Normalization
 
 About the technique
 
-- Adaptive asinh normalization applies an inverse-hyperbolic-sine contrast around the adaptive local level.
-- It is useful when the analyst wants a transformation that is approximately linear near zero and progressively log-like for larger magnitudes.
-- Within the adaptive-normalization family implemented by `ts_norm_an()`, this corresponds to `operation = "asinh"`.
-- The adaptive reference is estimated on the full supervised window, so the nonlinear contrast is computed over the same complete window that reaches the downstream model.
+- Adaptive variance-stabilizing normalization applies an inverse-hyperbolic-sine contrast around the adaptive local level, using a level-tied knee `a = max(R0^(1-pi) * |mu|^pi, kappa * S_floor)`.
+- It is approximately linear near the reference level (the subtractive limit, `pi -> 0`) and progressively log-like for larger moves (the divisive limit, `pi -> 1`), with no singularity when the level is close to zero.
+- Within the adaptive-normalization family implemented by `ts_norm_an()`, this corresponds to `operation = "stab"`.
+- The variance exponent `pi` is estimated causally from the training windows (unless a fixed `stab_pi` is supplied), so the operator leans additive for homoscedastic series and relative for multiplicative ones on its own.
 
-Didactic goal: understand a smooth nonlinear alternative that connects additive and multiplicative interpretations without a hard switch.
+Didactic goal: understand a smooth nonlinear operator that interpolates between additive and multiplicative normalization without a hard switch, and that stays finite near zero.
 
 ```{r}
 source(url("https://raw.githubusercontent.com/cefet-rj-dal/tspredit/main/examples/seed.R"))
-# Adaptive Asinh Normalization
+# Adaptive Variance-Stabilizing Normalization
 
 # Installing the package (if needed)
 #install.packages("tspredit")
@@ -48,11 +48,11 @@ ts_head(ts, 3)
 summary(ts[, 10])
 ```
 
-We now apply the adaptive asinh operator and compare the supervised target
-column (`t0`) before and after the transformation.
+We now apply the adaptive variance-stabilizing operator and compare the
+supervised target column (`t0`) before and after the transformation.
 
 ```{r}
-preproc <- ts_norm_an(operation = "asinh", scale = "sd", lambda = 1)
+preproc <- ts_norm_an(operation = "stab", scale = "sd", lambda = 1)
 set_example_seed()
 preproc <- fit(preproc, ts)
 tst <- transform(preproc, ts)
@@ -73,8 +73,8 @@ plot_ts_pred(
 
 What to observe
 
-- Near zero, the transformed target stays close to an additive contrast.
-- For larger deviations, the transformation becomes progressively more log-like without switching abruptly.
+- Near the reference level, the transformed target stays close to an additive contrast.
+- For larger deviations, the transformation becomes progressively more log-like without switching abruptly, and it never diverges even when the local level approaches zero.
 
 References
 

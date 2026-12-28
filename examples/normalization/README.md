@@ -25,5 +25,5 @@ each full supervised window against its adaptive reference level and adaptive re
 - [05-adaptive-normalization.md](05-adaptive-normalization.md) - use divisive adaptive normalization to compare local patterns across different levels.
 - [06-adaptive-subtraction-normalization.md](06-adaptive-subtraction-normalization.md) - remove the adaptive local level when near-zero windows make ratios unstable.
 - [07-adaptive-softdivide-normalization.md](07-adaptive-softdivide-normalization.md) - blend additive and relative normalization through a stabilized denominator.
-- [08-adaptive-asinh-normalization.md](08-adaptive-asinh-normalization.md) - use a smooth nonlinear bridge between additive and log-like relative normalization.
+- [08-adaptive-stab-normalization.md](08-adaptive-stab-normalization.md) - use a smooth variance-stabilizing bridge between additive and log-like relative normalization that stays finite near zero.
 - [09-adaptive-normalization-comparison.md](09-adaptive-normalization-comparison.md) - compare the adaptive operators on synthetic series designed to expose their different theoretical regimes.

@@ -8,7 +8,7 @@ What you will learn
 - How divisive normalization reacts when the adaptive level is close to zero
 - How subtractive normalization behaves under changing amplitude
 - How `softdivide` interpolates between additive and relative behavior
-- How `asinh` changes the geometry of local deviations
+- How `stab` changes the geometry of local deviations while staying finite near zero
 
 ```{r}
 source(url("https://raw.githubusercontent.com/cefet-rj-dal/tspredit/main/examples/seed.R"))
@@ -68,7 +68,7 @@ ops <- list(
   divide = ts_norm_an(outliers = NULL, operation = "divide"),
   subtract = ts_norm_an(outliers = NULL, operation = "subtract"),
   softdivide = ts_norm_an(outliers = NULL, operation = "softdivide", scale = "sd", lambda = 1),
-  asinh = ts_norm_an(outliers = NULL, operation = "asinh", scale = "sd", lambda = 1)
+  stab = ts_norm_an(outliers = NULL, operation = "stab", scale = "sd", lambda = 1)
 )
 
 anchor_row <- function(series_name, tsw) {
@@ -193,7 +193,7 @@ ggplot(comparison_t0, aes(x = idx, y = value, color = operator)) +
 ### Why Some Curves Can Look Similar
 
 - `divide` and `softdivide` can look close when the adaptive level dominates the local scale term. In that regime, `softdivide` approaches divisive behavior.
-- `softdivide` and `asinh` can also look close when the normalized deviations stay in a moderate range, because `asinh(z)` behaves almost linearly around the origin.
+- `softdivide` and `stab` can also look close when the normalized deviations stay in a moderate range, because the inverse-hyperbolic-sine knee behaves almost linearly around the reference level.
 - The `near_zero` and `heteroscedastic` blocks are usually the most informative ones for separating the four operators visually.
 
 ## Reading Summary
@@ -209,7 +209,7 @@ In most practical cases:
 - `subtract` is the safest additive baseline
 - `divide` is the strongest relative normalizer, but it is fragile near zero
 - `softdivide` is the main compromise operator
-- `asinh` is the smooth nonlinear alternative when you want a bridge between additive and multiplicative interpretations
+- `stab` is the smooth variance-stabilizing alternative when you want a bridge between additive and multiplicative interpretations that also stays finite near zero
 
 References
 

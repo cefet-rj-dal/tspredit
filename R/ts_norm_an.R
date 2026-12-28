@@ -6,11 +6,15 @@
 #'@param average Character. Adaptive reference statistic: `"mean"`, `"ema"`,
 #' or `"last"` (the final observed value of each input window).
 #'@param operation Character. Adaptive normalization operator:
-#' `"divide"`, `"subtract"`, `"softdivide"`, or `"asinh"`.
+#' `"divide"`, `"subtract"`, `"softdivide"`, or `"stab"`.
 #'@param scale Character. Local scale estimator used by the hybrid operators:
 #' `"sd"`, `"mad"`, `"diff_mad"` (MAD of recent first differences), or `"none"`.
 #'@param lambda Numeric. Weight assigned to the adaptive level term inside the
 #' hybrid reference scale.
+#'@param kappa Numeric. Relative scale floor for `"stab"`, as a fraction of the
+#' median local scale; guards the near-zero regime.
+#'@param stab_pi Numeric or NULL. Fixed variance exponent for `"stab"` in
+#' `[0, 1]`; `NULL` estimates it causally from the training windows.
 #'@param epsilon Numeric. Positive floor used to stabilize near-zero
 #' denominators and local scales.
 #'@return A `ts_norm_an` object.
@@ -23,8 +27,13 @@
 #'   level.
 #' - `"softdivide"` computes a stabilized relative deviation:
 #'   \eqn{(x - \mu) / \sqrt{s^2 + (\lambda \mu)^2 + \epsilon^2}}.
-#' - `"asinh"` applies an inverse-hyperbolic-sine contrast around the adaptive
-#'   reference level using the same stabilized scale.
+#' - `"stab"` applies a variance-stabilizing inverse-hyperbolic-sine contrast
+#'   \eqn{a \cdot \mathrm{asinh}((x - \mu) / a)} with a level-tied knee
+#'   \eqn{a = \max(R_0^{1-\pi} |\mu|^{\pi}, \kappa S_{floor})}. It is linear near
+#'   the reference level (the subtractive limit, \eqn{\pi \to 0}) and
+#'   logarithmic for large moves (the divisive limit, \eqn{\pi \to 1}), with no
+#'   singularity when the level is near zero. The variance exponent \eqn{\pi} is
+#'   estimated causally from the training windows unless `stab_pi` is supplied.
 #'
 #' The concrete operators are implemented in `tsanutils()`, while
 #' `ts_norm_an()` focuses on estimating the adaptive references and applying
@@ -89,15 +98,23 @@
 #'preproc <- daltoolbox::fit(preproc, ts)
 #'tst <- transform(preproc, ts)
 #'ts_head(tst, 3)
+#'
+#'# variance-stabilizing adaptive normalization
+#'preproc <- ts_norm_an(operation = "stab", scale = "sd")
+#'preproc <- daltoolbox::fit(preproc, ts)
+#'tst <- transform(preproc, ts)
+#'ts_head(tst, 3)
 #'@importFrom daltoolbox outliers_boxplot
 #'@export
 ts_norm_an <- function(
   outliers = outliers_boxplot(),
   nw = 0,
   average = c("mean", "ema", "last"),
-  operation = c("divide", "subtract", "softdivide", "asinh"),
+  operation = c("divide", "subtract", "softdivide", "stab"),
   scale = c("sd", "mad", "diff_mad", "none"),
   lambda = 1,
+  kappa = 0.1,
+  stab_pi = NULL,
   epsilon = 1e-8
 ) {
   average <- match.arg(average)
@@ -139,6 +156,8 @@ ts_norm_an <- function(
   obj$operation <- operation
   obj$scale <- scale
   obj$lambda <- lambda
+  obj$kappa <- kappa
+  obj$stab_pi <- stab_pi
   obj$epsilon <- epsilon
   obj$utils <- utils
   obj$subset_recent_window <- subset_recent_window
@@ -175,9 +194,9 @@ ts_norm_an <- function(
       forward = utils$an_softdivide,
       inverse = utils$an_softdivide_inverse
     ),
-    asinh = list(
-      forward = utils$an_asinh,
-      inverse = utils$an_asinh_inverse
+    stab = list(
+      forward = utils$an_stab,
+      inverse = utils$an_stab_inverse
     )
   )
   class(obj) <- append("ts_norm_an", class(obj))
@@ -202,6 +221,12 @@ reverse_adaptive_operation <- function(obj, data, center, scale_value) {
 
 #'@exportS3Method fit ts_norm_an
 fit.ts_norm_an <- function(obj, data, ...) {
+  # The variance-stabilizing knee needs global (causal) parameters learned
+  # once over all training windows; estimate them before the operator runs.
+  if (obj$operation == "stab") {
+    obj <- obj$utils$an_fit_stab_params(obj, data)
+  }
+
   # Estimate adaptive references from the full supervised window so the
   # adaptive center/scale is learned over the same geometry later used in
   # transform().

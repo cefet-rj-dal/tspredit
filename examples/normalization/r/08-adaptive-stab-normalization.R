@@ -1,5 +1,5 @@
 source(url("https://raw.githubusercontent.com/cefet-rj-dal/tspredit/main/examples/seed.R"))
-# Adaptive Asinh Normalization
+# Adaptive Variance-Stabilizing Normalization
 
 # Installing the package (if needed)
 #install.packages("tspredit")
@@ -17,7 +17,7 @@ ts <- ts_data(tsd$y, sw_size)
 ts_head(ts, 3)
 summary(ts[, 10])
 
-preproc <- ts_norm_an(operation = "asinh", scale = "sd", lambda = 1)
+preproc <- ts_norm_an(operation = "stab", scale = "sd", lambda = 1)
 set_example_seed()
 preproc <- fit(preproc, ts)
 tst <- transform(preproc, ts)

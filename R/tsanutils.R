@@ -22,8 +22,14 @@
 #'   normalization.
 #' - `an_softdivide()` and `an_softdivide_inverse()` implement the stabilized
 #'   hybrid operator based on a blended reference scale.
-#' - `an_asinh()` and `an_asinh_inverse()` implement the inverse-hyperbolic-sine
-#'   adaptive contrast around the local reference level.
+#' - `an_stab()` and `an_stab_inverse()` implement the variance-stabilizing
+#'   inverse-hyperbolic-sine contrast with a level-tied knee
+#'   \eqn{a = \max(R_0^{1-\pi} |c|^{\pi}, \kappa S_{floor})}: linear near the
+#'   reference level (subtractive limit, \eqn{\pi \to 0}) and logarithmic for
+#'   large moves (divisive limit, \eqn{\pi \to 1}), with no singularity when the
+#'   level is near zero. `an_stab_knee()` computes the knee and
+#'   `an_fit_stab_params()` estimates the causal \eqn{R_0}, scale floor, and
+#'   variance exponent \eqn{\pi} from the training windows.
 #'
 #' This organization makes it easier to keep `ts_norm_an()` readable and to
 #' compare operators as explicit members of the same adaptive-normalization
@@ -72,8 +78,10 @@ tsanutils <- function() {
   obj$an_subtract_inverse <- an_subtract_inverse
   obj$an_softdivide <- an_softdivide
   obj$an_softdivide_inverse <- an_softdivide_inverse
-  obj$an_asinh <- an_asinh
-  obj$an_asinh_inverse <- an_asinh_inverse
+  obj$an_stab <- an_stab
+  obj$an_stab_inverse <- an_stab_inverse
+  obj$an_stab_knee <- an_stab_knee
+  obj$an_fit_stab_params <- an_fit_stab_params
 
   obj
 }
@@ -118,13 +126,55 @@ an_softdivide_inverse <- function(obj, data, center, scale_value) {
   center + data * reference_scale
 }
 
-an_asinh <- function(obj, data, center, scale_value) {
-  reference_scale <- an_reference_scale(obj, center, scale_value)
-  asinh(data / reference_scale) - asinh(center / reference_scale)
+# Level-tied asinh knee a = max(R0^(1-pi) * |c|^pi, kappa * S_floor).
+# Reads the causal parameters fitted by an_fit_stab_params() and stored on obj.
+an_stab_knee <- function(obj, center) {
+  pi <- if (!is.null(obj$stab_pi)) obj$stab_pi
+        else if (!is.null(obj$stab_pi_est)) obj$stab_pi_est else 0
+  r0 <- if (!is.null(obj$stab_R0)) obj$stab_R0 else 1
+  sfloor <- if (!is.null(obj$stab_sfloor)) obj$stab_sfloor else obj$epsilon
+  kappa <- if (!is.null(obj$kappa)) obj$kappa else 0.1
+  floor <- max(kappa * sfloor, obj$epsilon)
+  a <- exp((1 - pi) * log(r0) + pi * log(abs(center) + obj$epsilon))
+  pmax(a, floor)
 }
 
-an_asinh_inverse <- function(obj, data, center, scale_value) {
-  reference_scale <- an_reference_scale(obj, center, scale_value)
-  reference_scale * sinh(data + asinh(center / reference_scale))
+# Estimate causal R0, scale floor, and variance exponent pi from the windows.
+an_fit_stab_params <- function(obj, data) {
+  window <- obj$subset_recent_window(obj, data)
+  mean_m <- apply(window, 1, mean)
+  sd_m <- if (ncol(window) > 1) apply(window, 1, stats::sd) else rep(0, nrow(window))
+  pos <- sd_m[sd_m > 0]
+  obj$stab_R0 <- max(10 * max(abs(data)), obj$epsilon)
+  obj$stab_sfloor <- if (length(pos)) stats::median(pos) else obj$epsilon
+  obj$stab_pi_est <- 0
+  if (is.null(obj$stab_pi) && nrow(data) >= 30 &&
+      (all(mean_m > 0) || all(mean_m < 0))) {
+    floor <- if (length(pos)) max(stats::median(pos) * 0.01, obj$epsilon) else obj$epsilon
+    x <- log(abs(mean_m) + floor)
+    y <- log(sd_m + floor)
+    varx <- mean((x - mean(x))^2)
+    if (varx > 1e-10) {
+      covxy <- mean((x - mean(x)) * (y - mean(y)))
+      raw <- min(max(covxy / varx, 0), 1)
+      span_x <- stats::quantile(x, 0.9, names = FALSE) -
+        stats::quantile(x, 0.1, names = FALSE)
+      span_y <- stats::quantile(y, 0.9, names = FALSE) -
+        stats::quantile(y, 0.1, names = FALSE)
+      support <- min(1, span_x / max(span_y, obj$epsilon))
+      obj$stab_pi_est <- raw * support
+    }
+  }
+  obj
+}
+
+an_stab <- function(obj, data, center, scale_value) {
+  a <- an_stab_knee(obj, center)
+  a * asinh((data - center) / a)
+}
+
+an_stab_inverse <- function(obj, data, center, scale_value) {
+  a <- an_stab_knee(obj, center)
+  center + a * sinh(pmin(pmax(data / a, -50), 50))
 }
 

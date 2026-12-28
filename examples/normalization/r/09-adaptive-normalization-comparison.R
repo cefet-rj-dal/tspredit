@@ -24,7 +24,7 @@ ops <- list(
   divide = ts_norm_an(outliers = NULL, operation = "divide"),
   subtract = ts_norm_an(outliers = NULL, operation = "subtract"),
   softdivide = ts_norm_an(outliers = NULL, operation = "softdivide", scale = "sd", lambda = 1),
-  asinh = ts_norm_an(outliers = NULL, operation = "asinh", scale = "sd", lambda = 1)
+  stab = ts_norm_an(outliers = NULL, operation = "stab", scale = "sd", lambda = 1)
 )
 
 anchor_row <- function(series_name, tsw) {

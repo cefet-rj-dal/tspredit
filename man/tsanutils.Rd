@@ -33,8 +33,14 @@ normalization.
 normalization.
 \item \code{an_softdivide()} and \code{an_softdivide_inverse()} implement the stabilized
 hybrid operator based on a blended reference scale.
-\item \code{an_asinh()} and \code{an_asinh_inverse()} implement the inverse-hyperbolic-sine
-adaptive contrast around the local reference level.
+\item \code{an_stab()} and \code{an_stab_inverse()} implement the variance-stabilizing
+inverse-hyperbolic-sine contrast with a level-tied knee
+\eqn{a = \max(R_0^{1-\pi} |c|^{\pi}, \kappa S_{floor})}: linear near the
+reference level (subtractive limit, \eqn{\pi \to 0}) and logarithmic for
+large moves (divisive limit, \eqn{\pi \to 1}), with no singularity when the
+level is near zero. \code{an_stab_knee()} computes the knee and
+\code{an_fit_stab_params()} estimates the causal \eqn{R_0}, scale floor, and
+variance exponent \eqn{\pi} from the training windows.
 }
 
 This organization makes it easier to keep \code{ts_norm_an()} readable and to

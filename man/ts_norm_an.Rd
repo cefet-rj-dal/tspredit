@@ -8,9 +8,11 @@ ts_norm_an(
   outliers = outliers_boxplot(),
   nw = 0,
   average = c("mean", "ema", "last"),
-  operation = c("divide", "subtract", "softdivide", "asinh"),
+  operation = c("divide", "subtract", "softdivide", "stab"),
   scale = c("sd", "mad", "diff_mad", "none"),
   lambda = 1,
+  kappa = 0.1,
+  stab_pi = NULL,
   epsilon = 1e-08
 )
 }
@@ -23,13 +25,19 @@ ts_norm_an(
 or \code{"last"} (the final observed value of each input window).}
 
 \item{operation}{Character. Adaptive normalization operator:
-\code{"divide"}, \code{"subtract"}, \code{"softdivide"}, or \code{"asinh"}.}
+\code{"divide"}, \code{"subtract"}, \code{"softdivide"}, or \code{"stab"}.}
 
 \item{scale}{Character. Local scale estimator used by the hybrid operators:
 \code{"sd"}, \code{"mad"}, \code{"diff_mad"} (MAD of recent first differences), or \code{"none"}.}
 
 \item{lambda}{Numeric. Weight assigned to the adaptive level term inside the
 hybrid reference scale.}
+
+\item{kappa}{Numeric. Relative scale floor for \code{"stab"}, as a fraction of the
+median local scale; guards the near-zero regime.}
+
+\item{stab_pi}{Numeric or NULL. Fixed variance exponent for \code{"stab"} in
+\verb{[0, 1]}; \code{NULL} estimates it causally from the training windows.}
 
 \item{epsilon}{Numeric. Positive floor used to stabilize near-zero
 denominators and local scales.}
@@ -49,8 +57,13 @@ distribution over time (optionally over a trailing window).
 level.
 \item \code{"softdivide"} computes a stabilized relative deviation:
 \eqn{(x - \mu) / \sqrt{s^2 + (\lambda \mu)^2 + \epsilon^2}}.
-\item \code{"asinh"} applies an inverse-hyperbolic-sine contrast around the adaptive
-reference level using the same stabilized scale.
+\item \code{"stab"} applies a variance-stabilizing inverse-hyperbolic-sine contrast
+\eqn{a \cdot \mathrm{asinh}((x - \mu) / a)} with a level-tied knee
+\eqn{a = \max(R_0^{1-\pi} |\mu|^{\pi}, \kappa S_{floor})}. It is linear near
+the reference level (the subtractive limit, \eqn{\pi \to 0}) and
+logarithmic for large moves (the divisive limit, \eqn{\pi \to 1}), with no
+singularity when the level is near zero. The variance exponent \eqn{\pi} is
+estimated causally from the training windows unless \code{stab_pi} is supplied.
 }
 
 The concrete operators are implemented in \code{tsanutils()}, while
@@ -97,6 +110,12 @@ ts_head(tst, 3)
 
 # EMA-based soft division
 preproc <- ts_norm_an(average = "ema", operation = "softdivide", scale = "mad")
+preproc <- daltoolbox::fit(preproc, ts)
+tst <- transform(preproc, ts)
+ts_head(tst, 3)
+
+# variance-stabilizing adaptive normalization
+preproc <- ts_norm_an(operation = "stab", scale = "sd")
 preproc <- daltoolbox::fit(preproc, ts)
 tst <- transform(preproc, ts)
 ts_head(tst, 3)
