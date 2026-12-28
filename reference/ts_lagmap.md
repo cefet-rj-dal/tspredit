@@ -7,7 +7,7 @@ attributes that will be fed to the underlying regression model.
 
 ``` r
 ts_lagmap(
-  method = c("recent", "even", "geom", "acf", "pacf", "peaks", "seasonal",
+  method = c("recent", "even", "geom", "acf", "pacf", "pacf_sig", "peaks", "seasonal",
     "acf_seasonal", "pacf_seasonal", "blocks", "mi", "mrmr"),
   seasonality = NULL,
   peak_basis = c("acf", "pacf"),
@@ -21,8 +21,11 @@ ts_lagmap(
 - method:
 
   Character. Lag-selection strategy: `"recent"`, `"even"`, `"geom"`,
-  `"acf"`, `"pacf"`, `"peaks"`, `"seasonal"`, `"acf_seasonal"`,
-  `"pacf_seasonal"`, `"blocks"`, `"mi"`, or `"mrmr"`.
+  `"acf"`, `"pacf"`, `"pacf_sig"`, `"peaks"`, `"seasonal"`,
+  `"acf_seasonal"`, `"pacf_seasonal"`, `"blocks"`, `"mi"`, or `"mrmr"`.
+  `"pacf_sig"` selects all significant causal PACF lags
+  (`|PACF| > 1.96 / sqrt(n)`) up to the window width when `input_size`
+  is `NULL` or `NA`.
 
 - seasonality:
 

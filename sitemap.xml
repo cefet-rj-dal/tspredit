@@ -15,8 +15,12 @@
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/SantaFe.D.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/adjust_ts_data.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/adjust_ts_data_mv.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/an_admissible.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/an_envelope_bounds.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/bioenergy.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/choose_gear.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/climate.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/detect_lags.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/do_fit.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/do_predict.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/emissions.html</loc></url>
@@ -39,6 +43,7 @@
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/select_hyper.ts_tune.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/stocks.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/sub-.ts_data.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/ts_an.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/ts_arima.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/ts_arimax.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/ts_aug_awareness.html</loc></url>
@@ -100,5 +105,6 @@
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/tsanutils.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/tsd.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/tslagutils.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/variance_exponent.html</loc></url>
 </urlset>
 

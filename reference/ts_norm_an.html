@@ -9,7 +9,7 @@ distribution over time (optionally over a trailing window)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tspredit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.797</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.727</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,8 @@ distribution over time (optionally over a trailing window).</p>
 <span>  lambda <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  kappa <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  stab_pi <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  margin <span class="op">=</span> <span class="fl">0.1</span>,</span>
+<span>  envelope <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  epsilon <span class="op">=</span> <span class="fl">1e-08</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -96,6 +98,19 @@ median local scale; guards the near-zero regime.</p></dd>
 <code>[0, 1]</code>; <code>NULL</code> estimates it causally from the training windows.</p></dd>
 
 
+<dt id="arg-margin">margin<a class="anchor" aria-label="anchor" href="#arg-margin"></a></dt>
+<dd><p>Numeric. Fraction reserved on each side of the global min-max
+range in <code>[0, 0.5)</code> after folding causal one-step training successors
+(default <code>0.1</code>, mapping known inputs and successors into <code>[0.1, 0.9]</code>).
+Set <code>0</code> to disable successor-margin padding.</p></dd>
+
+
+<dt id="arg-envelope">envelope<a class="anchor" aria-label="anchor" href="#arg-envelope"></a></dt>
+<dd><p>Logical. When <code>TRUE</code> (default), clamp inverted forecasts
+(<code>x</code>-path of <code><a href="https://rdrr.io/pkg/daltoolbox/man/inverse_transform.html" class="external-link">inverse_transform()</a></code>) onto the causal one-step historical
+change envelope learned at <code><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit()</a></code> time.</p></dd>
+
+
 <dt id="arg-epsilon">epsilon<a class="anchor" aria-label="anchor" href="#arg-epsilon"></a></dt>
 <dd><p>Numeric. Positive floor used to stabilize near-zero
 denominators and local scales.</p></dd>
@@ -127,14 +142,20 @@ transform.</p>
 supervised window passed to <code><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit()</a></code> or <code><a href="https://rdrr.io/pkg/daltoolbox/man/transform.html" class="external-link">transform()</a></code>. So when the input is a
 sliding window produced by <code><a href="ts_data.html">ts_data()</a></code>, the terminal <code>t0</code> position is part of
 the same window-wise reference used for the transformation.</p>
+<p>When <code>margin &gt; 0</code> (default <code>0.1</code>), <code><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit()</a></code> folds the causal one-step training
+successors already present inside the sliding windows into the global min-max
+range and reserves <code>margin</code> on each side (<code>[margin, 1 - margin]</code>). When
+<code>envelope = TRUE</code> (default), <code><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit()</a></code> records the historical one-step change
+bounds and <code><a href="https://rdrr.io/pkg/daltoolbox/man/inverse_transform.html" class="external-link">inverse_transform()</a></code> clamps inverted forecasts (<code>x</code>-path) onto
+<code>origin + [min_change, max_change]</code>, preventing post-inversion bursts across
+iterative multi-step feedback.</p>
 <p>The adaptive reference \(\mu\) is estimated either by a simple mean or by an
 exponentially weighted mean (<code>average = "ema"</code>), or is the last observed
 value (<code>average = "last"</code>). With <code>average = "last"</code>,
 <code>scale = "diff_mad"</code>, <code>operation = "softdivide"</code>, and <code>lambda = 0</code>, the
 transformed target is a locally scaled change from the last observation.
-The hybrid operators
-additionally use a local scale estimate <code>s</code> based on either the standard
-deviation or the MAD.</p>
+The hybrid operators additionally use a local scale estimate <code>s</code> based on
+either the standard deviation or the MAD.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -185,13 +206,13 @@ Sine Transformation. Oxford Bulletin of Economics and Statistics, 82(1),
 <span class="r-in"><span><span class="va">tst</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">preproc</span>, <span class="va">ts</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="ts_head.html">ts_head</a></span><span class="op">(</span><span class="va">tst</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             t9        t8        t7        t6        t5        t4        t3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.4149898 0.4690512 0.5197513 0.5639379 0.5988636 0.6223569 0.6329571</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.4647178 0.5113539 0.5519987 0.5841248 0.6057350 0.6154855 0.6127702</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5096517 0.5495785 0.5811372 0.6023656 0.6119439 0.6092766 0.5945294</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.7756046 0.7787489 0.7816977 0.7842677 0.7862991 0.7876655 0.7882821</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.7784969 0.7812093 0.7835733 0.7854419 0.7866988 0.7872659 0.7871080</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.7811103 0.7834326 0.7852681 0.7865028 0.7870599 0.7869048 0.7860470</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             t2        t1        t0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.6300052 0.6136847 0.5850102</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.5977579 0.5713819 0.5352822</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5686194 0.5331573 0.4903483</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.7881104 0.7871611 0.7854934</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.7862348 0.7847007 0.7826011</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.7845400 0.7824775 0.7799876</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># subtractive adaptive normalization</span></span></span>
 <span class="r-in"><span><span class="va">preproc</span> <span class="op">&lt;-</span> <span class="fu">ts_norm_an</span><span class="op">(</span>operation <span class="op">=</span> <span class="st">"subtract"</span><span class="op">)</span></span></span>
@@ -199,13 +220,13 @@ Sine Transformation. Oxford Bulletin of Economics and Statistics, 82(1),
 <span class="r-in"><span><span class="va">tst</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">preproc</span>, <span class="va">ts</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="ts_head.html">ts_head</a></span><span class="op">(</span><span class="va">tst</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             t9        t8        t7        t6        t5        t4        t3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.1426727 0.2715416 0.3923982 0.4977280 0.5809822 0.6369844 0.6622527</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.2403681 0.3612247 0.4665545 0.5498087 0.6058109 0.6310792 0.6240425</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.3542314 0.4595612 0.5428154 0.5988176 0.6240859 0.6170493 0.5781452</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.2580107 0.3456656 0.4278705 0.4995144 0.5561428 0.5942347 0.6114219</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.3244618 0.4066668 0.4783106 0.5349390 0.5730310 0.5902181 0.5854319</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.4019100 0.4735539 0.5301823 0.5682742 0.5854614 0.5806752 0.5542131</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             t2        t1        t0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.6552160 0.6163119 0.5479592</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.5851384 0.5167857 0.4232342</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5097925 0.4162410 0.3033073</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.6066357 0.5801736 0.5336810</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.5589698 0.5124773 0.4488448</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5077205 0.4440881 0.3672722</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># EMA-based soft division</span></span></span>
 <span class="r-in"><span><span class="va">preproc</span> <span class="op">&lt;-</span> <span class="fu">ts_norm_an</span><span class="op">(</span>average <span class="op">=</span> <span class="st">"ema"</span>, operation <span class="op">=</span> <span class="st">"softdivide"</span>, scale <span class="op">=</span> <span class="st">"mad"</span><span class="op">)</span></span></span>
@@ -213,13 +234,13 @@ Sine Transformation. Oxford Bulletin of Economics and Statistics, 82(1),
 <span class="r-in"><span><span class="va">tst</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">preproc</span>, <span class="va">ts</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="ts_head.html">ts_head</a></span><span class="op">(</span><span class="va">tst</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             t9        t8        t7        t6        t5        t4        t3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.1667770 0.2713265 0.3693756 0.4548281 0.5223710 0.5678048 0.5883046</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.2745574 0.3749838 0.4625082 0.5316887 0.5782241 0.5992209 0.5933738</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.3960444 0.4912898 0.5665732 0.6172137 0.6400628 0.6336998 0.5985204</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.2635821 0.3340588 0.4001536 0.4577570 0.5032876 0.5339145 0.5477334</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.3362368 0.4039341 0.4629342 0.5095687 0.5409381 0.5550921 0.5511505</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.4181310 0.4823358 0.5330842 0.5672210 0.5826235 0.5783343 0.5546199</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             t2        t1        t0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.5825959 0.5510335 0.4955800</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.5610462 0.5042481 0.4265110</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5367119 0.4521171 0.3499958</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.5438851 0.5226090 0.4852278</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.5293585 0.4910710 0.4386685</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5129548 0.4559295 0.3870897</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># variance-stabilizing adaptive normalization</span></span></span>
 <span class="r-in"><span><span class="va">preproc</span> <span class="op">&lt;-</span> <span class="fu">ts_norm_an</span><span class="op">(</span>operation <span class="op">=</span> <span class="st">"stab"</span>, scale <span class="op">=</span> <span class="st">"sd"</span><span class="op">)</span></span></span>
@@ -227,13 +248,13 @@ Sine Transformation. Oxford Bulletin of Economics and Statistics, 82(1),
 <span class="r-in"><span><span class="va">tst</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">preproc</span>, <span class="va">ts</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="ts_head.html">ts_head</a></span><span class="op">(</span><span class="va">tst</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             t9        t8        t7        t6        t5        t4        t3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.1424042 0.2712631 0.3922390 0.4977226 0.5811013 0.6371770 0.6624736</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.2400762 0.3610265 0.4665015 0.5498825 0.6059641 0.6312647 0.6242193</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.3540252 0.4594978 0.5428788 0.5989615 0.6242628 0.6172172 0.5782603</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.2576808 0.3453802 0.4277145 0.4995050 0.5562512 0.5944154 0.6116319</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.3241549 0.4064718 0.4782564 0.5350041 0.5731724 0.5903916 0.5855966</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.4017067 0.4734897 0.5302375 0.5684065 0.5856262 0.5808311 0.5543176</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             t2        t1        t0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.6554294 0.6164789 0.5480303</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.5852634 0.5168096 0.4231175</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5098056 0.4161143 0.3030509</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.6068377 0.5803286 0.5337435</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.5590838 0.5124952 0.4487299</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5077284 0.4439636 0.3670145</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

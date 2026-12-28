@@ -15,6 +15,8 @@ ts_norm_an(
   lambda = 1,
   kappa = 0.1,
   stab_pi = NULL,
+  margin = 0.1,
+  envelope = TRUE,
   epsilon = 1e-08
 )
 ```
@@ -59,6 +61,20 @@ ts_norm_an(
 
   Numeric or NULL. Fixed variance exponent for `"stab"` in `[0, 1]`;
   `NULL` estimates it causally from the training windows.
+
+- margin:
+
+  Numeric. Fraction reserved on each side of the global min-max range in
+  `[0, 0.5)` after folding causal one-step training successors (default
+  `0.1`, mapping known inputs and successors into `[0.1, 0.9]`). Set `0`
+  to disable successor-margin padding.
+
+- envelope:
+
+  Logical. When `TRUE` (default), clamp inverted forecasts (`x`-path of
+  [`inverse_transform()`](https://rdrr.io/pkg/daltoolbox/man/inverse_transform.html))
+  onto the causal one-step historical change envelope learned at
+  [`fit()`](https://rdrr.io/pkg/daltoolbox/man/fit.html) time.
 
 - epsilon:
 
@@ -105,6 +121,18 @@ when the input is a sliding window produced by
 [`ts_data()`](https://cefet-rj-dal.github.io/tspredit/reference/ts_data.md),
 the terminal `t0` position is part of the same window-wise reference
 used for the transformation.
+
+When `margin > 0` (default `0.1`),
+[`fit()`](https://rdrr.io/pkg/daltoolbox/man/fit.html) folds the causal
+one-step training successors already present inside the sliding windows
+into the global min-max range and reserves `margin` on each side
+(`[margin, 1 - margin]`). When `envelope = TRUE` (default),
+[`fit()`](https://rdrr.io/pkg/daltoolbox/man/fit.html) records the
+historical one-step change bounds and
+[`inverse_transform()`](https://rdrr.io/pkg/daltoolbox/man/inverse_transform.html)
+clamps inverted forecasts (`x`-path) onto
+`origin + [min_change, max_change]`, preventing post-inversion bursts
+across iterative multi-step feedback.
 
 The adaptive reference \\\mu\\ is estimated either by a simple mean or
 by an exponentially weighted mean (`average = "ema"`), or is the last
@@ -167,13 +195,13 @@ preproc <- daltoolbox::fit(preproc, ts)
 tst <- transform(preproc, ts)
 ts_head(tst, 3)
 #>             t9        t8        t7        t6        t5        t4        t3
-#> [1,] 0.4149898 0.4690512 0.5197513 0.5639379 0.5988636 0.6223569 0.6329571
-#> [2,] 0.4647178 0.5113539 0.5519987 0.5841248 0.6057350 0.6154855 0.6127702
-#> [3,] 0.5096517 0.5495785 0.5811372 0.6023656 0.6119439 0.6092766 0.5945294
+#> [1,] 0.7756046 0.7787489 0.7816977 0.7842677 0.7862991 0.7876655 0.7882821
+#> [2,] 0.7784969 0.7812093 0.7835733 0.7854419 0.7866988 0.7872659 0.7871080
+#> [3,] 0.7811103 0.7834326 0.7852681 0.7865028 0.7870599 0.7869048 0.7860470
 #>             t2        t1        t0
-#> [1,] 0.6300052 0.6136847 0.5850102
-#> [2,] 0.5977579 0.5713819 0.5352822
-#> [3,] 0.5686194 0.5331573 0.4903483
+#> [1,] 0.7881104 0.7871611 0.7854934
+#> [2,] 0.7862348 0.7847007 0.7826011
+#> [3,] 0.7845400 0.7824775 0.7799876
 
 # subtractive adaptive normalization
 preproc <- ts_norm_an(operation = "subtract")
@@ -181,13 +209,13 @@ preproc <- daltoolbox::fit(preproc, ts)
 tst <- transform(preproc, ts)
 ts_head(tst, 3)
 #>             t9        t8        t7        t6        t5        t4        t3
-#> [1,] 0.1426727 0.2715416 0.3923982 0.4977280 0.5809822 0.6369844 0.6622527
-#> [2,] 0.2403681 0.3612247 0.4665545 0.5498087 0.6058109 0.6310792 0.6240425
-#> [3,] 0.3542314 0.4595612 0.5428154 0.5988176 0.6240859 0.6170493 0.5781452
+#> [1,] 0.2580107 0.3456656 0.4278705 0.4995144 0.5561428 0.5942347 0.6114219
+#> [2,] 0.3244618 0.4066668 0.4783106 0.5349390 0.5730310 0.5902181 0.5854319
+#> [3,] 0.4019100 0.4735539 0.5301823 0.5682742 0.5854614 0.5806752 0.5542131
 #>             t2        t1        t0
-#> [1,] 0.6552160 0.6163119 0.5479592
-#> [2,] 0.5851384 0.5167857 0.4232342
-#> [3,] 0.5097925 0.4162410 0.3033073
+#> [1,] 0.6066357 0.5801736 0.5336810
+#> [2,] 0.5589698 0.5124773 0.4488448
+#> [3,] 0.5077205 0.4440881 0.3672722
 
 # EMA-based soft division
 preproc <- ts_norm_an(average = "ema", operation = "softdivide", scale = "mad")
@@ -195,13 +223,13 @@ preproc <- daltoolbox::fit(preproc, ts)
 tst <- transform(preproc, ts)
 ts_head(tst, 3)
 #>             t9        t8        t7        t6        t5        t4        t3
-#> [1,] 0.1667770 0.2713265 0.3693756 0.4548281 0.5223710 0.5678048 0.5883046
-#> [2,] 0.2745574 0.3749838 0.4625082 0.5316887 0.5782241 0.5992209 0.5933738
-#> [3,] 0.3960444 0.4912898 0.5665732 0.6172137 0.6400628 0.6336998 0.5985204
+#> [1,] 0.2635821 0.3340588 0.4001536 0.4577570 0.5032876 0.5339145 0.5477334
+#> [2,] 0.3362368 0.4039341 0.4629342 0.5095687 0.5409381 0.5550921 0.5511505
+#> [3,] 0.4181310 0.4823358 0.5330842 0.5672210 0.5826235 0.5783343 0.5546199
 #>             t2        t1        t0
-#> [1,] 0.5825959 0.5510335 0.4955800
-#> [2,] 0.5610462 0.5042481 0.4265110
-#> [3,] 0.5367119 0.4521171 0.3499958
+#> [1,] 0.5438851 0.5226090 0.4852278
+#> [2,] 0.5293585 0.4910710 0.4386685
+#> [3,] 0.5129548 0.4559295 0.3870897
 
 # variance-stabilizing adaptive normalization
 preproc <- ts_norm_an(operation = "stab", scale = "sd")
@@ -209,11 +237,11 @@ preproc <- daltoolbox::fit(preproc, ts)
 tst <- transform(preproc, ts)
 ts_head(tst, 3)
 #>             t9        t8        t7        t6        t5        t4        t3
-#> [1,] 0.1424042 0.2712631 0.3922390 0.4977226 0.5811013 0.6371770 0.6624736
-#> [2,] 0.2400762 0.3610265 0.4665015 0.5498825 0.6059641 0.6312647 0.6242193
-#> [3,] 0.3540252 0.4594978 0.5428788 0.5989615 0.6242628 0.6172172 0.5782603
+#> [1,] 0.2576808 0.3453802 0.4277145 0.4995050 0.5562512 0.5944154 0.6116319
+#> [2,] 0.3241549 0.4064718 0.4782564 0.5350041 0.5731724 0.5903916 0.5855966
+#> [3,] 0.4017067 0.4734897 0.5302375 0.5684065 0.5856262 0.5808311 0.5543176
 #>             t2        t1        t0
-#> [1,] 0.6554294 0.6164789 0.5480303
-#> [2,] 0.5852634 0.5168096 0.4231175
-#> [3,] 0.5098056 0.4161143 0.3030509
+#> [1,] 0.6068377 0.5803286 0.5337435
+#> [2,] 0.5590838 0.5124952 0.4487299
+#> [3,] 0.5077284 0.4439636 0.3670145
 ```

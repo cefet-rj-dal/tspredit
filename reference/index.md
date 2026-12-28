@@ -42,11 +42,24 @@
 
   Adjust `ts_data_mv`
 
+- [`an_admissible()`](https://cefet-rj-dal.github.io/tspredit/reference/an_admissible.md)
+  : Divisive Admissibility Test
+
+- [`an_envelope_bounds()`](https://cefet-rj-dal.github.io/tspredit/reference/an_envelope_bounds.md)
+  [`apply_an_envelope()`](https://cefet-rj-dal.github.io/tspredit/reference/an_envelope_bounds.md)
+  : Causal Output Envelope for Adaptive Normalization
+
 - [`bioenergy`](https://cefet-rj-dal.github.io/tspredit/reference/bioenergy.md)
   : FAOSTAT Bioenergy Database
 
+- [`choose_gear()`](https://cefet-rj-dal.github.io/tspredit/reference/choose_gear.md)
+  : Causal Gear Selector for AN-shift
+
 - [`climate`](https://cefet-rj-dal.github.io/tspredit/reference/climate.md)
   : FAOSTAT Temperature Change on Land
+
+- [`detect_lags()`](https://cefet-rj-dal.github.io/tspredit/reference/detect_lags.md)
+  : Detect Significant Causal PACF Lags
 
 - [`do_fit()`](https://cefet-rj-dal.github.io/tspredit/reference/do_fit.md)
   : Fit Time Series Model
@@ -110,6 +123,9 @@
 
 - [`` `[`( ``*`<ts_data>`*`)`](https://cefet-rj-dal.github.io/tspredit/reference/sub-.ts_data.md)
   : Subset Extraction for Time Series Data
+
+- [`ts_an()`](https://cefet-rj-dal.github.io/tspredit/reference/ts_an.md)
+  : AN-shift: Causal Horizon-Aware Adaptive Normalization
 
 - [`ts_arima()`](https://cefet-rj-dal.github.io/tspredit/reference/ts_arima.md)
   : ARIMA
@@ -295,3 +311,6 @@
 
 - [`tslagutils()`](https://cefet-rj-dal.github.io/tspredit/reference/tslagutils.md)
   : Time Series Lag Utilities
+
+- [`variance_exponent()`](https://cefet-rj-dal.github.io/tspredit/reference/variance_exponent.md)
+  : Causal Variance Exponent

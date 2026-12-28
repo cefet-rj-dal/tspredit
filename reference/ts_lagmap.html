@@ -9,7 +9,7 @@ attributes that will be fed to the underlying regression model."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tspredit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.797</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.727</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,7 +42,7 @@ attributes that will be fed to the underlying regression model.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ts_lagmap</span><span class="op">(</span></span>
-<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"recent"</span>, <span class="st">"even"</span>, <span class="st">"geom"</span>, <span class="st">"acf"</span>, <span class="st">"pacf"</span>, <span class="st">"peaks"</span>, <span class="st">"seasonal"</span>,</span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"recent"</span>, <span class="st">"even"</span>, <span class="st">"geom"</span>, <span class="st">"acf"</span>, <span class="st">"pacf"</span>, <span class="st">"pacf_sig"</span>, <span class="st">"peaks"</span>, <span class="st">"seasonal"</span>,</span>
 <span>    <span class="st">"acf_seasonal"</span>, <span class="st">"pacf_seasonal"</span>, <span class="st">"blocks"</span>, <span class="st">"mi"</span>, <span class="st">"mrmr"</span><span class="op">)</span>,</span>
 <span>  seasonality <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  peak_basis <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"acf"</span>, <span class="st">"pacf"</span><span class="op">)</span>,</span>
@@ -57,9 +57,11 @@ attributes that will be fed to the underlying regression model.</p>
 
 <dl><dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p>Character. Lag-selection strategy:
-<code>"recent"</code>, <code>"even"</code>, <code>"geom"</code>, <code>"acf"</code>, <code>"pacf"</code>, <code>"peaks"</code>,
+<code>"recent"</code>, <code>"even"</code>, <code>"geom"</code>, <code>"acf"</code>, <code>"pacf"</code>, <code>"pacf_sig"</code>, <code>"peaks"</code>,
 <code>"seasonal"</code>, <code>"acf_seasonal"</code>, <code>"pacf_seasonal"</code>, <code>"blocks"</code>, <code>"mi"</code>,
-or <code>"mrmr"</code>.</p></dd>
+or <code>"mrmr"</code>. <code>"pacf_sig"</code> selects all significant causal PACF lags
+(<code>|PACF| &gt; 1.96 / sqrt(n)</code>) up to the window width when <code>input_size</code> is
+<code>NULL</code> or <code>NA</code>.</p></dd>
 
 
 <dt id="arg-seasonality">seasonality<a class="anchor" aria-label="anchor" href="#arg-seasonality"></a></dt>

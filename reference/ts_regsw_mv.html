@@ -9,7 +9,7 @@ covariate, while reusing the existing univariate learners from tspredit."></head
 
     <a class="navbar-brand me-2" href="../index.html">tspredit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.797</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.727</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -117,7 +117,7 @@ system forecast.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">daltoolbox</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">samp</span><span class="op">$</span><span class="va">train</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model</span>, steps_ahead <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.4105743</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.5377904</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"y_name")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "y"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"x_names")</span>
@@ -135,11 +135,11 @@ system forecast.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"system")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           y    x1        x2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.4105743 0.938 0.6433705</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.5377904 0.938 0.6433705</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "ts_mv_prediction" "numeric"         </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model</span>, steps_ahead <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.4105743 0.6106415 1.7369021 1.7822202 3.9679382</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.5377904 0.3992224 0.5618744 0.6744118 0.7298376</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"y_name")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "y"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"x_names")</span>
@@ -157,21 +157,21 @@ system forecast.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"system")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           y        x1        x2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.4105743 0.9380000 0.6433705</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.6106415 0.9945988 0.8060225</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1.7369021 0.9893582 0.9185599</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 1.7822202 0.9226042 0.9739857</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 3.9679382 0.7984871 0.9688537</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.5377904 0.9380000 0.6433705</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.3992224 0.9945988 0.8060225</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.5618744 0.9893582 0.9185599</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.6744118 0.9226042 0.9739857</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.7298376 0.7984871 0.9688537</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "ts_mv_prediction" "numeric"         </span>
 <span class="r-in"><span><span class="va">pred</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model</span>, steps_ahead <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">pred</span>, <span class="st">"system"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           y        x1        x2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.4105743 0.9380000 0.6433705</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.6106415 0.9945988 0.8060225</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1.7369021 0.9893582 0.9185599</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 1.7822202 0.9226042 0.9739857</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 3.9679382 0.7984871 0.9688537</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.5377904 0.9380000 0.6433705</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.3992224 0.9945988 0.8060225</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.5618744 0.9893582 0.9185599</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.6744118 0.9226042 0.9739857</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.7298376 0.7984871 0.9688537</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
