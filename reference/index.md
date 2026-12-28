@@ -5,14 +5,15 @@
 - [`CATS`](https://cefet-rj-dal.github.io/tspredit/reference/CATS.md) :
   CATS Time Series Competition
 
-- [`EUNITE.Loads`](https://cefet-rj-dal.github.io/tspredit/reference/EUNITE.Loads.md)
-  : EUNITE Competition – Half-Hourly Electrical Loads
+- [`ETTh1`](https://cefet-rj-dal.github.io/tspredit/reference/ETTh1.md)
+  : ETTh1 – Electricity Transformer Temperature (Hourly)
 
-- [`EUNITE.Reg`](https://cefet-rj-dal.github.io/tspredit/reference/EUNITE.Reg.md)
-  : EUNITE Competition – Regressors for Load Forecasting
+- [`EUNITE`](https://cefet-rj-dal.github.io/tspredit/reference/EUNITE.md)
+  : EUNITE Competition – Unified Daily Multivariate Electrical Load
+  Dataset
 
-- [`EUNITE.Temp`](https://cefet-rj-dal.github.io/tspredit/reference/EUNITE.Temp.md)
-  : EUNITE Competition – Average Daily Temperatures
+- [`Exchange`](https://cefet-rj-dal.github.io/tspredit/reference/Exchange.md)
+  : Exchange Rate – Daily Foreign Exchange Multivariate Benchmark
 
 - [`MSE.ts()`](https://cefet-rj-dal.github.io/tspredit/reference/MSE.ts.md)
   : MSE
@@ -26,11 +27,8 @@
 - [`R2.ts()`](https://cefet-rj-dal.github.io/tspredit/reference/R2.ts.md)
   : R2
 
-- [`SantaFe.A`](https://cefet-rj-dal.github.io/tspredit/reference/SantaFe.A.md)
-  : Santa Fe Time Series Competition - Series A
-
-- [`SantaFe.D`](https://cefet-rj-dal.github.io/tspredit/reference/SantaFe.D.md)
-  : Santa Fe Time Series Competition - Series D
+- [`Tourism`](https://cefet-rj-dal.github.io/tspredit/reference/Tourism.md)
+  : Tourism Forecasting Competition Dataset (Stratified Sample)
 
 - [`adjust_ts_data()`](https://cefet-rj-dal.github.io/tspredit/reference/adjust_ts_data.md)
   :
@@ -69,6 +67,9 @@
 
 - [`emissions`](https://cefet-rj-dal.github.io/tspredit/reference/emissions.md)
   : FAOSTAT Emissions Totals
+
+- [`examples_tsd`](https://cefet-rj-dal.github.io/tspredit/reference/examples_tsd.md)
+  : Canonical 5-series synthetic didactic suite
 
 - [`fertilizers`](https://cefet-rj-dal.github.io/tspredit/reference/fertilizers.md)
   : FAOSTAT Fertilizers by Nutrient

@@ -4,15 +4,14 @@
 <url><loc>https://cefet-rj-dal.github.io/tspredit/authors.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/index.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/CATS.html</loc></url>
-<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/EUNITE.Loads.html</loc></url>
-<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/EUNITE.Reg.html</loc></url>
-<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/EUNITE.Temp.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/ETTh1.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/EUNITE.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/Exchange.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/MSE.ts.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/NN3.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/NN5.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/R2.ts.html</loc></url>
-<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/SantaFe.A.html</loc></url>
-<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/SantaFe.D.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/Tourism.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/adjust_ts_data.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/adjust_ts_data_mv.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/an_admissible.html</loc></url>
@@ -24,6 +23,7 @@
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/do_fit.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/do_predict.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/emissions.html</loc></url>
+<url><loc>https://cefet-rj-dal.github.io/tspredit/reference/examples_tsd.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/fertilizers.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/fit_arima.html</loc></url>
 <url><loc>https://cefet-rj-dal.github.io/tspredit/reference/gdp.html</loc></url>

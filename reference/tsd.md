@@ -36,10 +36,9 @@ the didactic entry point for the package. It is intentionally simple so
 the reader can focus on the mechanics of sliding windows, train/test
 splitting, preprocessing, and prediction workflows before moving to
 larger benchmark collections documented in `R/tspredbench.R`, including
-`EUNITE.Loads`, `EUNITE.Reg`, `EUNITE.Temp`, `ipeadata.d`, `ipeadata.m`,
-`NN3`, `NN5`, `CATS`, `SantaFe.A`, `SantaFe.D`, `bioenergy`, `climate`,
-`emissions`, `fertilizers`, `gdp`, `m1`, `m3`, `m4`, `pesticides`, and
-`stocks`.
+`ETTh1`, `EUNITE`, `Exchange`, `Tourism`, `ipeadata.d`, `ipeadata.m`,
+`NN3`, `NN5`, `CATS`, `bioenergy`, `climate`, `emissions`,
+`fertilizers`, `gdp`, `m1`, `m3`, `m4`, `pesticides`, and `stocks`.
 
 ## Examples
 
