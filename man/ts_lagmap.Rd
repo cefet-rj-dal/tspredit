@@ -5,7 +5,7 @@
 \title{Lag Mapping for Sliding-Window Predictors}
 \usage{
 ts_lagmap(
-  method = c("recent", "even", "geom", "acf", "pacf", "peaks", "seasonal",
+  method = c("recent", "even", "geom", "acf", "pacf", "pacf_sig", "peaks", "seasonal",
     "acf_seasonal", "pacf_seasonal", "blocks", "mi", "mrmr"),
   seasonality = NULL,
   peak_basis = c("acf", "pacf"),
@@ -15,9 +15,11 @@ ts_lagmap(
 }
 \arguments{
 \item{method}{Character. Lag-selection strategy:
-\code{"recent"}, \code{"even"}, \code{"geom"}, \code{"acf"}, \code{"pacf"}, \code{"peaks"},
+\code{"recent"}, \code{"even"}, \code{"geom"}, \code{"acf"}, \code{"pacf"}, \code{"pacf_sig"}, \code{"peaks"},
 \code{"seasonal"}, \code{"acf_seasonal"}, \code{"pacf_seasonal"}, \code{"blocks"}, \code{"mi"},
-or \code{"mrmr"}.}
+or \code{"mrmr"}. \code{"pacf_sig"} selects all significant causal PACF lags
+(\verb{|PACF| > 1.96 / sqrt(n)}) up to the window width when \code{input_size} is
+\code{NULL} or \code{NA}.}
 
 \item{seasonality}{Optional integer. Seasonal period used by the seasonal
 lag selectors. If \code{NULL}, an estimate is derived from the training series.}

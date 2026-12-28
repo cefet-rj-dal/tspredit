@@ -27,3 +27,4 @@ each full supervised window against its adaptive reference level and adaptive re
 - [07-adaptive-softdivide-normalization.md](07-adaptive-softdivide-normalization.md) - blend additive and relative normalization through a stabilized denominator.
 - [08-adaptive-stab-normalization.md](08-adaptive-stab-normalization.md) - use a smooth variance-stabilizing bridge between additive and log-like relative normalization that stays finite near zero.
 - [09-adaptive-normalization-comparison.md](09-adaptive-normalization-comparison.md) - compare the adaptive operators on synthetic series designed to expose their different theoretical regimes.
+- [10-adaptive-shift-normalization.md](10-adaptive-shift-normalization.md) - use the causal horizon-aware gearbox `ts_an()` with `ts_lagmap(method = "pacf_sig")` inside a sliding-window forecasting pipeline.

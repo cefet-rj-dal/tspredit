@@ -66,7 +66,8 @@ do_fit.ts_knn <- function(obj, x, y) {
   y <- adjust_data.frame(y)
 
   # Store training data for lazy KNN predictions
-  obj$model <- list(x=x, y=y, k=obj$k)
+  k <- if (is.null(obj$k) || is.na(obj$k)) max(1L, as.integer(obj$input_size / 3)) else obj$k
+  obj$model <- list(x=x, y=y, k=k)
 
   return(obj)
 }

@@ -13,6 +13,8 @@ ts_norm_an(
   lambda = 1,
   kappa = 0.1,
   stab_pi = NULL,
+  margin = 0.1,
+  envelope = TRUE,
   epsilon = 1e-08
 )
 }
@@ -38,6 +40,15 @@ median local scale; guards the near-zero regime.}
 
 \item{stab_pi}{Numeric or NULL. Fixed variance exponent for \code{"stab"} in
 \verb{[0, 1]}; \code{NULL} estimates it causally from the training windows.}
+
+\item{margin}{Numeric. Fraction reserved on each side of the global min-max
+range in \verb{[0, 0.5)} after folding causal one-step training successors
+(default \code{0.1}, mapping known inputs and successors into \verb{[0.1, 0.9]}).
+Set \code{0} to disable successor-margin padding.}
+
+\item{envelope}{Logical. When \code{TRUE} (default), clamp inverted forecasts
+(\code{x}-path of \code{inverse_transform()}) onto the causal one-step historical
+change envelope learned at \code{fit()} time.}
 
 \item{epsilon}{Numeric. Positive floor used to stabilize near-zero
 denominators and local scales.}
@@ -76,14 +87,21 @@ supervised window passed to \code{fit()} or \code{transform()}. So when the inpu
 sliding window produced by \code{ts_data()}, the terminal \code{t0} position is part of
 the same window-wise reference used for the transformation.
 
+When \code{margin > 0} (default \code{0.1}), \code{fit()} folds the causal one-step training
+successors already present inside the sliding windows into the global min-max
+range and reserves \code{margin} on each side (\verb{[margin, 1 - margin]}). When
+\code{envelope = TRUE} (default), \code{fit()} records the historical one-step change
+bounds and \code{inverse_transform()} clamps inverted forecasts (\code{x}-path) onto
+\verb{origin + [min_change, max_change]}, preventing post-inversion bursts across
+iterative multi-step feedback.
+
 The adaptive reference \eqn{\mu} is estimated either by a simple mean or by an
 exponentially weighted mean (\code{average = "ema"}), or is the last observed
 value (\code{average = "last"}). With \code{average = "last"},
 \code{scale = "diff_mad"}, \code{operation = "softdivide"}, and \code{lambda = 0}, the
 transformed target is a locally scaled change from the last observation.
-The hybrid operators
-additionally use a local scale estimate \code{s} based on either the standard
-deviation or the MAD.
+The hybrid operators additionally use a local scale estimate \code{s} based on
+either the standard deviation or the MAD.
 }
 \examples{
 # time series to normalize

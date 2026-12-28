@@ -87,6 +87,7 @@ tslagutils <- function() {
   obj$lag_geom <- tslag_geom
   obj$lag_acf <- tslag_acf
   obj$lag_pacf <- tslag_pacf
+  obj$lag_pacf_sig <- tslag_pacf_sig
   obj$lag_peaks <- tslag_peaks
   obj$lag_seasonal <- tslag_seasonal
   obj$lag_acf_seasonal <- tslag_acf_seasonal
@@ -117,6 +118,53 @@ tslag_lag_to_position <- function(lags, total) {
 
 tslag_position_to_lag <- function(positions, total) {
   total - positions + 1
+}
+
+#' @title Detect Significant Causal PACF Lags
+#' @description
+#' Identify the positive lags whose partial autocorrelation exceeds the
+#' `1.96 / sqrt(n)` significance band, searched up to `max_lag` and bounded by
+#' `floor(length(series) / 2) - 1`. Falls back to `1L` when none is significant
+#' or when the PACF cannot be computed.
+#'
+#' @param series Numeric vector. One-dimensional time series.
+#' @param max_lag Integer. Maximum lag searched (typically the sliding-window width).
+#' @return Integer vector of significant 1-based lags (or `1L` fallback).
+#'
+#' @references
+#' Box GEP, Jenkins GM, Reinsel GC, Ljung GM (2015). Time Series Analysis:
+#' Forecasting and Control. Fifth Edition. Wiley.
+#'
+#' @examples
+#' library(tspredit)
+#' data(tsd)
+#' detect_lags(tsd$y, max_lag = 7)
+#' @export
+detect_lags <- function(series, max_lag) {
+  values <- as.numeric(series)
+  max_lag <- as.integer(max_lag)
+  if (is.na(max_lag) || max_lag < 1L) {
+    stop("max_lag (the window size) must be positive")
+  }
+  limit <- min(max_lag, as.integer(length(values) %/% 2L) - 1L)
+  if (limit < 1L) {
+    return(1L)
+  }
+  threshold <- 1.96 / sqrt(length(values))
+  lags <- tryCatch({
+    scores <- as.numeric(stats::pacf(values, lag.max = limit, plot = FALSE)$acf)
+    which(is.finite(scores) & abs(scores) > threshold)
+  }, error = function(e) integer(0))
+  if (length(lags) == 0L) 1L else as.integer(lags)
+}
+
+tslag_pacf_sig <- function(series, total, input_size = NULL) {
+  lags <- detect_lags(series, max_lag = total)
+  positions <- tslag_lag_to_position(lags, total)
+  if (is.null(input_size) || is.na(input_size)) {
+    return(sort(unique(as.integer(positions))))
+  }
+  tslag_complete_positions(positions, total, input_size)
 }
 
 tslag_complete_positions <- function(candidates, total, input_size) {

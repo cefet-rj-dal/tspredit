@@ -57,6 +57,9 @@ fit.ts_regsw <- function(obj, x, y, ...) {
 
   # Fit the lag mapping on the representation actually seen by the backend.
   obj$input_map <- fit(obj$input_map, x, y, input_size = obj$input_size)
+  if (is.null(obj$input_size) || is.na(obj$input_size)) {
+    obj$input_size <- length(obj$input_map$positions)
+  }
 
   # Train the backend model using only the feature columns
   x_model <- obj$ts_as_matrix(x, obj$input_map, obj$input_size)

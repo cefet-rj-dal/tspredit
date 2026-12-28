@@ -4,9 +4,11 @@
 #' attributes that will be fed to the underlying regression model.
 #'
 #' @param method Character. Lag-selection strategy:
-#'   `"recent"`, `"even"`, `"geom"`, `"acf"`, `"pacf"`, `"peaks"`,
+#'   `"recent"`, `"even"`, `"geom"`, `"acf"`, `"pacf"`, `"pacf_sig"`, `"peaks"`,
 #'   `"seasonal"`, `"acf_seasonal"`, `"pacf_seasonal"`, `"blocks"`, `"mi"`,
-#'   or `"mrmr"`.
+#'   or `"mrmr"`. `"pacf_sig"` selects all significant causal PACF lags
+#'   (`|PACF| > 1.96 / sqrt(n)`) up to the window width when `input_size` is
+#'   `NULL` or `NA`.
 #' @param seasonality Optional integer. Seasonal period used by the seasonal
 #'   lag selectors. If `NULL`, an estimate is derived from the training series.
 #' @param peak_basis Character. Correlation profile used by `"peaks"` and
@@ -60,7 +62,7 @@
 #' @export
 ts_lagmap <- function(
   method = c(
-    "recent", "even", "geom", "acf", "pacf", "peaks",
+    "recent", "even", "geom", "acf", "pacf", "pacf_sig", "peaks",
     "seasonal", "acf_seasonal", "pacf_seasonal", "blocks", "mi", "mrmr"
   ),
   seasonality = NULL,
@@ -89,19 +91,24 @@ ts_lagmap <- function(
 #' @importFrom daltoolbox fit
 fit.ts_lagmap <- function(obj, x, y = NULL, input_size = NULL, ...) {
   x <- as.matrix(x)
-
-  if (is.null(input_size) || is.na(input_size) || input_size < 1) {
-    stop("ts_lagmap requires a positive input_size.")
-  }
-
   total <- ncol(x)
-  if (input_size > total) {
-    stop("input_size cannot be greater than the number of available lag columns.")
+
+  if (obj$method == "pacf_sig") {
+    if (!is.null(input_size) && !is.na(input_size) && (input_size < 1 || input_size > total)) {
+      stop("input_size must be between 1 and the number of available lag columns.")
+    }
+  } else {
+    if (is.null(input_size) || is.na(input_size) || input_size < 1) {
+      stop("ts_lagmap requires a positive input_size.")
+    }
+    if (input_size > total) {
+      stop("input_size cannot be greater than the number of available lag columns.")
+    }
   }
 
   utils <- obj$utils
   requires_target <- c(
-    "acf", "pacf", "peaks", "seasonal", "acf_seasonal",
+    "acf", "pacf", "pacf_sig", "peaks", "seasonal", "acf_seasonal",
     "pacf_seasonal", "blocks", "mi", "mrmr"
   )
   if (obj$method %in% requires_target && is.null(y)) {
@@ -120,6 +127,7 @@ fit.ts_lagmap <- function(obj, x, y = NULL, input_size = NULL, ...) {
     geom = utils$lag_geom(total, input_size),
     acf = utils$lag_acf(series, total, input_size),
     pacf = utils$lag_pacf(series, total, input_size),
+    pacf_sig = utils$lag_pacf_sig(series, total, input_size),
     peaks = utils$lag_peaks(series, total, input_size, basis = obj$peak_basis),
     seasonal = utils$lag_seasonal(series, total, input_size, seasonality = obj$seasonality),
     acf_seasonal = utils$lag_acf_seasonal(series, total, input_size, seasonality = obj$seasonality),

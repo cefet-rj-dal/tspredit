@@ -15,6 +15,13 @@
 #' median local scale; guards the near-zero regime.
 #'@param stab_pi Numeric or NULL. Fixed variance exponent for `"stab"` in
 #' `[0, 1]`; `NULL` estimates it causally from the training windows.
+#'@param margin Numeric. Fraction reserved on each side of the global min-max
+#' range in `[0, 0.5)` after folding causal one-step training successors
+#' (default `0.1`, mapping known inputs and successors into `[0.1, 0.9]`).
+#' Set `0` to disable successor-margin padding.
+#'@param envelope Logical. When `TRUE` (default), clamp inverted forecasts
+#' (`x`-path of `inverse_transform()`) onto the causal one-step historical
+#' change envelope learned at `fit()` time.
 #'@param epsilon Numeric. Positive floor used to stabilize near-zero
 #' denominators and local scales.
 #'@return A `ts_norm_an` object.
@@ -45,14 +52,21 @@
 #' sliding window produced by `ts_data()`, the terminal `t0` position is part of
 #' the same window-wise reference used for the transformation.
 #'
+#' When `margin > 0` (default `0.1`), `fit()` folds the causal one-step training
+#' successors already present inside the sliding windows into the global min-max
+#' range and reserves `margin` on each side (`[margin, 1 - margin]`). When
+#' `envelope = TRUE` (default), `fit()` records the historical one-step change
+#' bounds and `inverse_transform()` clamps inverted forecasts (`x`-path) onto
+#' `origin + [min_change, max_change]`, preventing post-inversion bursts across
+#' iterative multi-step feedback.
+#'
 #' The adaptive reference \eqn{\mu} is estimated either by a simple mean or by an
 #' exponentially weighted mean (`average = "ema"`), or is the last observed
 #' value (`average = "last"`). With `average = "last"`,
 #' `scale = "diff_mad"`, `operation = "softdivide"`, and `lambda = 0`, the
 #' transformed target is a locally scaled change from the last observation.
-#' The hybrid operators
-#' additionally use a local scale estimate `s` based on either the standard
-#' deviation or the MAD.
+#' The hybrid operators additionally use a local scale estimate `s` based on
+#' either the standard deviation or the MAD.
 #'
 #'@references
 #' Ogasawara, E., Martinez, L. C., De Oliveira, D., Zimbrão, G., Pappa, G. L.,
@@ -115,11 +129,16 @@ ts_norm_an <- function(
   lambda = 1,
   kappa = 0.1,
   stab_pi = NULL,
+  margin = 0.1,
+  envelope = TRUE,
   epsilon = 1e-8
 ) {
   average <- match.arg(average)
   operation <- match.arg(operation)
   scale <- match.arg(scale)
+  if (!is.numeric(margin) || length(margin) != 1L || margin < 0 || margin >= 0.5) {
+    stop("margin must be in [0, 0.5).")
+  }
   utils <- tsanutils()
 
   emean <- function(data, na.rm = FALSE) {
@@ -158,6 +177,8 @@ ts_norm_an <- function(
   obj$lambda <- lambda
   obj$kappa <- kappa
   obj$stab_pi <- stab_pi
+  obj$margin <- as.numeric(margin)
+  obj$envelope <- isTRUE(envelope)
   obj$epsilon <- epsilon
   obj$utils <- utils
   obj$subset_recent_window <- subset_recent_window
@@ -174,6 +195,7 @@ ts_norm_an <- function(
     mad = stats::mad,
     diff_mad = function(data, na.rm = FALSE) {
       changes <- diff(data)
+      if (length(changes) == 0L) return(1)
       local_scale <- stats::mad(changes)
       if (!is.finite(local_scale) || local_scale < epsilon)
         local_scale <- sqrt(mean(changes^2))
@@ -221,27 +243,78 @@ reverse_adaptive_operation <- function(obj, data, center, scale_value) {
 
 #'@exportS3Method fit ts_norm_an
 fit.ts_norm_an <- function(obj, data, ...) {
+  raw_data <- as.matrix(data)
+
   # The variance-stabilizing knee needs global (causal) parameters learned
   # once over all training windows; estimate them before the operator runs.
   if (obj$operation == "stab") {
-    obj <- obj$utils$an_fit_stab_params(obj, data)
+    obj <- obj$utils$an_fit_stab_params(obj, raw_data)
   }
 
   # Estimate adaptive references from the full supervised window so the
   # adaptive center/scale is learned over the same geometry later used in
   # transform().
-  reference <- compute_adaptive_reference(obj, data)
-  data <- apply_adaptive_operation(obj, data, reference$center, reference$scale)
+  reference <- compute_adaptive_reference(obj, raw_data)
+  transformed <- apply_adaptive_operation(obj, raw_data, reference$center, reference$scale)
 
   if (!is.null(obj$outliers)) {
     out <- obj$outliers
-    out <- fit(out, data)
-    data <- transform(out, data)
+    out <- fit(out, transformed)
+    transformed <- transform(out, transformed)
   }
 
-  obj$gmin <- min(data)
-  obj$gmax <- max(data)
+  obj$gmin <- min(transformed, na.rm = TRUE)
+  obj$gmax <- max(transformed, na.rm = TRUE)
   obj$grange <- if (abs(obj$gmax - obj$gmin) < obj$epsilon) 1 else obj$gmax - obj$gmin
+
+  # Optional successor-margin calibration using causal one-step successors
+  # already present inside the sliding-window matrix.
+  if (!is.null(obj$margin) && obj$margin > 0) {
+    raw_min <- obj$gmin
+    raw_max <- obj$gmax
+    if (nrow(raw_data) > 1L) {
+      n_rows <- nrow(raw_data)
+      successors <- as.numeric(raw_data[-1L, ncol(raw_data)])
+      succ_tr <- apply_adaptive_operation(
+        obj, successors, reference$center[-n_rows], reference$scale[-n_rows]
+      )
+      finite <- succ_tr[is.finite(succ_tr)]
+      if (length(finite) > 0L) {
+        raw_min <- min(raw_min, min(finite))
+        raw_max <- max(raw_max, max(finite))
+      }
+    }
+    width <- raw_max - raw_min
+    if (width < obj$epsilon) {
+      width <- 1
+      raw_min <- raw_min - 0.5
+      raw_max <- raw_max + 0.5
+    }
+    padding <- obj$margin * width / (1 - 2 * obj$margin)
+    obj$gmin <- raw_min - padding
+    obj$gmax <- raw_max + padding
+    obj$grange <- obj$gmax - obj$gmin
+  }
+
+  # Optional causal one-step output envelope learned from the reconstructed series.
+  if (isTRUE(obj$envelope)) {
+    series <- if (nrow(raw_data) == 1L) {
+      as.numeric(raw_data[1L, ])
+    } else {
+      c(as.numeric(raw_data[1L, ]), as.numeric(raw_data[-1L, ncol(raw_data)]))
+    }
+    if (length(series) >= 2L && all(is.finite(series))) {
+      changes <- diff(series)
+      obj$min_change <- min(changes)
+      obj$max_change <- max(changes)
+    } else {
+      obj$min_change <- NULL
+      obj$max_change <- NULL
+    }
+  } else {
+    obj$min_change <- NULL
+    obj$max_change <- NULL
+  }
 
   obj
 }
@@ -261,12 +334,15 @@ transform.ts_norm_an <- function(obj, data, x = NULL, ...) {
 
   # Keep the fit/transform contract aligned: both phases use the full
   # supervised window when estimating the adaptive reference.
-  reference <- compute_adaptive_reference(obj, data)
+  raw_data <- as.matrix(data)
+  origin <- as.numeric(raw_data[, ncol(raw_data)])
+  reference <- compute_adaptive_reference(obj, raw_data)
   data <- apply_adaptive_operation(obj, data, reference$center, reference$scale)
   data <- (data - obj$gmin) / obj$grange
   attr(data, "an") <- reference$center
   attr(data, "an_center") <- reference$center
   attr(data, "an_scale") <- reference$scale
+  attr(data, "an_origin") <- origin
   data
 }
 
@@ -275,10 +351,16 @@ transform.ts_norm_an <- function(obj, data, x = NULL, ...) {
 inverse_transform.ts_norm_an <- function(obj, data, x = NULL, ...) {
   center <- attr(data, "an_center")
   scale_value <- attr(data, "an_scale")
+  origin <- attr(data, "an_origin")
 
   if (!is.null(x)) {
     x <- x * obj$grange + obj$gmin
-    return(reverse_adaptive_operation(obj, x, center, scale_value))
+    inverted <- reverse_adaptive_operation(obj, x, center, scale_value)
+    if (isTRUE(obj$envelope) && !is.null(obj$min_change) &&
+        !is.null(obj$max_change) && !is.null(origin)) {
+      inverted <- pmin(pmax(inverted, origin + obj$min_change), origin + obj$max_change)
+    }
+    return(inverted)
   }
 
   data <- data * obj$grange + obj$gmin
@@ -286,5 +368,6 @@ inverse_transform.ts_norm_an <- function(obj, data, x = NULL, ...) {
   attr(data, "an") <- center
   attr(data, "an_center") <- center
   attr(data, "an_scale") <- scale_value
+  attr(data, "an_origin") <- origin
   data
 }
