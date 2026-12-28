@@ -45,9 +45,11 @@ distribution over time (optionally over a trailing window).</p>
 <span>  outliers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/outliers_boxplot.html" class="external-link">outliers_boxplot</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  nw <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  average <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"ema"</span>, <span class="st">"last"</span><span class="op">)</span>,</span>
-<span>  operation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"divide"</span>, <span class="st">"subtract"</span>, <span class="st">"softdivide"</span>, <span class="st">"asinh"</span><span class="op">)</span>,</span>
+<span>  operation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"divide"</span>, <span class="st">"subtract"</span>, <span class="st">"softdivide"</span>, <span class="st">"stab"</span><span class="op">)</span>,</span>
 <span>  scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sd"</span>, <span class="st">"mad"</span>, <span class="st">"diff_mad"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  lambda <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  kappa <span class="op">=</span> <span class="fl">0.1</span>,</span>
+<span>  stab_pi <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  epsilon <span class="op">=</span> <span class="fl">1e-08</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -71,7 +73,7 @@ or <code>"last"</code> (the final observed value of each input window).</p></dd>
 
 <dt id="arg-operation">operation<a class="anchor" aria-label="anchor" href="#arg-operation"></a></dt>
 <dd><p>Character. Adaptive normalization operator:
-<code>"divide"</code>, <code>"subtract"</code>, <code>"softdivide"</code>, or <code>"asinh"</code>.</p></dd>
+<code>"divide"</code>, <code>"subtract"</code>, <code>"softdivide"</code>, or <code>"stab"</code>.</p></dd>
 
 
 <dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
@@ -82,6 +84,16 @@ or <code>"last"</code> (the final observed value of each input window).</p></dd>
 <dt id="arg-lambda">lambda<a class="anchor" aria-label="anchor" href="#arg-lambda"></a></dt>
 <dd><p>Numeric. Weight assigned to the adaptive level term inside the
 hybrid reference scale.</p></dd>
+
+
+<dt id="arg-kappa">kappa<a class="anchor" aria-label="anchor" href="#arg-kappa"></a></dt>
+<dd><p>Numeric. Relative scale floor for <code>"stab"</code>, as a fraction of the
+median local scale; guards the near-zero regime.</p></dd>
+
+
+<dt id="arg-stab-pi">stab_pi<a class="anchor" aria-label="anchor" href="#arg-stab-pi"></a></dt>
+<dd><p>Numeric or NULL. Fixed variance exponent for <code>"stab"</code> in
+<code>[0, 1]</code>; <code>NULL</code> estimates it causally from the training windows.</p></dd>
 
 
 <dt id="arg-epsilon">epsilon<a class="anchor" aria-label="anchor" href="#arg-epsilon"></a></dt>
@@ -100,8 +112,13 @@ denominators and local scales.</p></dd>
 level.</p></li>
 <li><p><code>"softdivide"</code> computes a stabilized relative deviation:
 \((x - \mu) / \sqrt{s^2 + (\lambda \mu)^2 + \epsilon^2}\).</p></li>
-<li><p><code>"asinh"</code> applies an inverse-hyperbolic-sine contrast around the adaptive
-reference level using the same stabilized scale.</p></li>
+<li><p><code>"stab"</code> applies a variance-stabilizing inverse-hyperbolic-sine contrast
+\(a \cdot \mathrm{asinh}((x - \mu) / a)\) with a level-tied knee
+\(a = \max(R_0^{1-\pi} |\mu|^{\pi}, \kappa S_{floor})\). It is linear near
+the reference level (the subtractive limit, \(\pi \to 0\)) and
+logarithmic for large moves (the divisive limit, \(\pi \to 1\)), with no
+singularity when the level is near zero. The variance exponent \(\pi\) is
+estimated causally from the training windows unless <code>stab_pi</code> is supplied.</p></li>
 </ul><p>The concrete operators are implemented in <code><a href="tsanutils.html">tsanutils()</a></code>, while
 <code>ts_norm_an()</code> focuses on estimating the adaptive references and applying
 the chosen transformation consistently during fit, transform, and inverse
@@ -203,6 +220,20 @@ Sine Transformation. Oxford Bulletin of Economics and Statistics, 82(1),
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.5825959 0.5510335 0.4955800</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.5610462 0.5042481 0.4265110</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5367119 0.4521171 0.3499958</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># variance-stabilizing adaptive normalization</span></span></span>
+<span class="r-in"><span><span class="va">preproc</span> <span class="op">&lt;-</span> <span class="fu">ts_norm_an</span><span class="op">(</span>operation <span class="op">=</span> <span class="st">"stab"</span>, scale <span class="op">=</span> <span class="st">"sd"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">preproc</span> <span class="op">&lt;-</span> <span class="fu">daltoolbox</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/fit.html" class="external-link">fit</a></span><span class="op">(</span><span class="va">preproc</span>, <span class="va">ts</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tst</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/daltoolbox/man/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">preproc</span>, <span class="va">ts</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="ts_head.html">ts_head</a></span><span class="op">(</span><span class="va">tst</span>, <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             t9        t8        t7        t6        t5        t4        t3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.1424042 0.2712631 0.3922390 0.4977226 0.5811013 0.6371770 0.6624736</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.2400762 0.3610265 0.4665015 0.5498825 0.6059641 0.6312647 0.6242193</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.3540252 0.4594978 0.5428788 0.5989615 0.6242628 0.6172172 0.5782603</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             t2        t1        t0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.6554294 0.6164789 0.5480303</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.5852634 0.5168096 0.4231175</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.5098056 0.4161143 0.3030509</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

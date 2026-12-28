@@ -10,9 +10,11 @@ ts_norm_an(
   outliers = outliers_boxplot(),
   nw = 0,
   average = c("mean", "ema", "last"),
-  operation = c("divide", "subtract", "softdivide", "asinh"),
+  operation = c("divide", "subtract", "softdivide", "stab"),
   scale = c("sd", "mad", "diff_mad", "none"),
   lambda = 1,
+  kappa = 0.1,
+  stab_pi = NULL,
   epsilon = 1e-08
 )
 ```
@@ -36,7 +38,7 @@ ts_norm_an(
 - operation:
 
   Character. Adaptive normalization operator: `"divide"`, `"subtract"`,
-  `"softdivide"`, or `"asinh"`.
+  `"softdivide"`, or `"stab"`.
 
 - scale:
 
@@ -47,6 +49,16 @@ ts_norm_an(
 
   Numeric. Weight assigned to the adaptive level term inside the hybrid
   reference scale.
+
+- kappa:
+
+  Numeric. Relative scale floor for `"stab"`, as a fraction of the
+  median local scale; guards the near-zero regime.
+
+- stab_pi:
+
+  Numeric or NULL. Fixed variance exponent for `"stab"` in `[0, 1]`;
+  `NULL` estimates it causally from the training windows.
 
 - epsilon:
 
@@ -70,8 +82,14 @@ transformations:
 - `"softdivide"` computes a stabilized relative deviation: \\(x - \mu) /
   \sqrt{s^2 + (\lambda \mu)^2 + \epsilon^2}\\.
 
-- `"asinh"` applies an inverse-hyperbolic-sine contrast around the
-  adaptive reference level using the same stabilized scale.
+- `"stab"` applies a variance-stabilizing inverse-hyperbolic-sine
+  contrast \\a \cdot \mathrm{asinh}((x - \mu) / a)\\ with a level-tied
+  knee \\a = \max(R_0^{1-\pi} \|\mu\|^{\pi}, \kappa S\_{floor})\\. It is
+  linear near the reference level (the subtractive limit, \\\pi \to 0\\)
+  and logarithmic for large moves (the divisive limit, \\\pi \to 1\\),
+  with no singularity when the level is near zero. The variance exponent
+  \\\pi\\ is estimated causally from the training windows unless
+  `stab_pi` is supplied.
 
 The concrete operators are implemented in
 [`tsanutils()`](https://cefet-rj-dal.github.io/tspredit/reference/tsanutils.md),
@@ -184,4 +202,18 @@ ts_head(tst, 3)
 #> [1,] 0.5825959 0.5510335 0.4955800
 #> [2,] 0.5610462 0.5042481 0.4265110
 #> [3,] 0.5367119 0.4521171 0.3499958
+
+# variance-stabilizing adaptive normalization
+preproc <- ts_norm_an(operation = "stab", scale = "sd")
+preproc <- daltoolbox::fit(preproc, ts)
+tst <- transform(preproc, ts)
+ts_head(tst, 3)
+#>             t9        t8        t7        t6        t5        t4        t3
+#> [1,] 0.1424042 0.2712631 0.3922390 0.4977226 0.5811013 0.6371770 0.6624736
+#> [2,] 0.2400762 0.3610265 0.4665015 0.5498825 0.6059641 0.6312647 0.6242193
+#> [3,] 0.3540252 0.4594978 0.5428788 0.5989615 0.6242628 0.6172172 0.5782603
+#>             t2        t1        t0
+#> [1,] 0.6554294 0.6164789 0.5480303
+#> [2,] 0.5852634 0.5168096 0.4231175
+#> [3,] 0.5098056 0.4161143 0.3030509
 ```
