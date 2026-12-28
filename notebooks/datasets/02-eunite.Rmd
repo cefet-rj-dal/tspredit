@@ -1,0 +1,33 @@
+## EUNITE Daily Multivariate Load Dataset
+
+This notebook introduces `EUNITE`, the unified daily multivariate dataset from the EUNITE 2001 electrical load forecasting competition.
+
+It combines:
+
+- `load_max`: daily maximum electrical load (official competition target)
+- `load_mean`: daily mean electrical load across the 48 half-hourly intervals
+- `temperature`: daily average temperature
+- `weekday`: day of week (`1..7`)
+- `holiday`: binary holiday indicator (`0/1`)
+- `split`: official competition split (`train`/`test`)
+
+```{r}
+library(tspredit)
+library(ggplot2)
+```
+
+```{r}
+data(EUNITE)
+cat("Dataset: EUNITE\n")
+cat("Rows:", nrow(EUNITE), "\n")
+cat("Columns:", paste(names(EUNITE), collapse = ", "), "\n")
+head(EUNITE)
+```
+
+```{r}
+plot_ts(y = EUNITE$load_max) + theme(text = element_text(size = 16))
+```
+
+References
+
+- Chen, B.-J., Chang, M.-W., and Lin, C.-J. (2004). Load forecasting using support vector machines: a study on EUNITE competition 2001. IEEE Transactions on Power Systems, 19(4), 1821-1830.

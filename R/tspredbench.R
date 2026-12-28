@@ -1,100 +1,38 @@
-#' @name EUNITE.Loads
-#' @title EUNITE Competition – Half-Hourly Electrical Loads
+#' @name EUNITE
+#' @title EUNITE Competition – Unified Daily Multivariate Electrical Load Dataset
 #' @description
-#' Half-hourly electrical load time series from the EUNITE forecasting competition.
-#' Data Type: Electrical load measurements. Category: Benchmark. Observations: 730 days, 48 intervals per day.
-#' This dataset contains univariate time series with half-hour resolution covering 1997–1998. It was used to forecast daily maximum loads in January 1999.
-#' Competitors were evaluated using MAPE and MAXIMAL prediction errors. Regressors such as temperature and calendar variables were also provided.
+#' Unified daily multivariate time series from the EUNITE 2001 electrical load
+#' forecasting competition. Data Type: Electrical load and meteorological/calendar
+#' covariates. Category: Benchmark. Observations: 761 days (730 train covering
+#' 1997–1998 + 31 test covering January 1999).
 #' @docType data
-#' @usage data(EUNITE.Loads)
-#' @format A data frame with 730 rows and 48 numeric columns. Each column corresponds to one half-hour interval, from 00:00 to 24:00.
-#' @keywords datasets benchmark
-#' @references
-#' Chen, B.-J., Chang, M.-W., & Lin, C.-J. (2004). *Load forecasting using support vector machines: a study on EUNITE competition 2001*. IEEE Transactions on Power Systems, 19(4), 1821-1830.
-#' @source EUNITE Competition 2001 dataset (original competition website currently unavailable).
-#' @import daltoolbox
-#' @details
-#' The EUNITE competition focused on forecasting maximum daily electrical loads for January 1999 using
-#' half-hourly load profiles and auxiliary regressors. Series are provided in a wide format with 48
-#' half-hour intervals as columns.
-#'
-#' @examples
-#' # Load the dataset
-#' data(EUNITE.Loads)
-#' # EUNITE.Loads <- loadfulldata(EUNITE.Loads)
-#'
-#' # Inspect the first few half-hourly columns (00:00 to 24:00 by 30 minutes)
-#' head(names(EUNITE.Loads))
-#'
-#' # Plot a single half-hour interval across days
-#' ts.plot(EUNITE.Loads[["X24.00"]], ylab = "Load (MW)", xlab = "Day",
-#'         main = "EUNITE: Half-hour interval 24:00")
-"EUNITE.Loads"
-
-
-#' @name EUNITE.Reg
-#' @title EUNITE Competition – Regressors for Load Forecasting
-#' @description
-#' Daily holiday and weekday indicators used as regressors in the EUNITE load forecasting competition.
-#' Data Type: Categorical indicators. Category: Benchmark. Observations: 730 (1997–1998).
-#' This dataset provides binary holiday flags and weekday identifiers to support the prediction of daily maximum electrical loads.
-#' It complements the datasets \code{\link{EUNITE.Loads}} and \code{\link{EUNITE.Temp}}.
-#' A test set with corresponding regressors for January 1999 is available.
-#' @docType data
-#' @usage data(EUNITE.Reg)
-#' @format A data frame with 730 rows and 3 columns:
+#' @usage data(EUNITE)
+#' @format A data frame with 761 rows (30 rows in the embedded miniature) and 6 columns:
 #' \describe{
-#'   \item{Holiday}{Binary indicator (1 = holiday, 0 = regular day).}
-#'   \item{Weekday}{Integer encoding (1 = Sunday, ..., 7 = Saturday).}
-#'   \item{split}{Split into train and test}
+#'   \item{load_max}{Daily maximum electrical load (official competition target).}
+#'   \item{load_mean}{Daily mean electrical load across the 48 half-hourly intervals.}
+#'   \item{temperature}{Average daily temperature aligned to 1997–1999.}
+#'   \item{weekday}{Integer day-of-week indicator (1 = Sunday, ..., 7 = Saturday).}
+#'   \item{holiday}{Binary holiday indicator (1 = holiday, 0 = regular day).}
+#'   \item{split}{Official partition (`"train"` or `"test"`).}
 #' }
-#' @keywords datasets benchmark
+#' @keywords datasets benchmark multivariate
 #' @references
 #' Chen, B.-J., Chang, M.-W., & Lin, C.-J. (2004). *Load forecasting using support vector machines: a study on EUNITE competition 2001*. IEEE Transactions on Power Systems, 19(4), 1821-1830.
-#' @source EUNITE Competition 2001 dataset (original competition website currently unavailable).
+#' @source EUNITE Competition 2001 dataset.
 #' @import daltoolbox
 #' @details
-#' Regressors complement the load profiles by providing daily-level covariates (e.g., holidays and weekdays),
-#' which are known to improve forecast accuracy when used with temperature.
+#' Consolidates the original EUNITE half-hourly loads, daily temperature, and
+#' calendar regressors into a single daily multivariate table suitable for
+#' `ts_arimax()`, `ts_lm_mv()`, `ts_var()`, and `ts_regsw_mv()`.
 #'
 #' @examples
-#' # Load EUNITE regressors
-#' data(EUNITE.Reg)
-#' # EUNITE.Reg <- loadfulldata(EUNITE.Reg)
-#'
-#' # Peek at the first rows
-#' head(EUNITE.Reg)
-"EUNITE.Reg"
-
-
-#' @name EUNITE.Temp
-#' @title EUNITE Competition – Average Daily Temperatures
-#' @description
-#' Average daily temperatures collected for the EUNITE load-forecasting competition.
-#' Data Type: Meteorological measurements. Category: Benchmark. Observations: 1,461.
-#' The series covers 1995-1998 and was used as an exogenous regressor for predicting maximum daily electrical loads.
-#' Participants were asked to forecast January 1999 values.
-#' @docType data
-#' @usage data(EUNITE.Temp)
-#' @format A data frame with one numeric column and 1,461 rows (average daily temperature).
-#' @keywords datasets benchmark
-#' @references
-#' Chen, B.-J., Chang, M.-W., & Lin, C.-J. (2004). *Load forecasting using support vector machines: a study on EUNITE competition 2001*. IEEE Transactions on Power Systems, 19(4), 1821-1830.
-#' @source EUNITE Competition 2001 dataset (original competition website currently unavailable).
-#' @import daltoolbox
-#' @details
-#' Daily temperatures are commonly used as exogenous variables for load forecasting due to strong weather dependence.
-#' This series aligns with the period covered by EUNITE.Loads.
-#'
-#' @examples
-#' # Load daily temperature series
-#' data(EUNITE.Temp)
-#' # EUNITE.Temp <- loadfulldata(EUNITE.Temp)
-#'
-#' # Plot temperature over time
-#' ts.plot(EUNITE.Temp$Temperature, ylab = "Temperature (°C)", xlab = "Day",
-#'         main = "EUNITE: Daily Temperature")
-"EUNITE.Temp"
+#' data(EUNITE)
+#' # EUNITE <- loadfulldata(EUNITE)
+#' head(EUNITE)
+#' ts.plot(EUNITE$load_max, ylab = "Peak Load (MW)", xlab = "Day",
+#'         main = "EUNITE: Daily Maximum Load")
+"EUNITE"
 
 
 #' @name ipeadata.d
@@ -239,56 +177,6 @@
 #' data(CATS)
 #' # CATS <- loadfulldata(CATS)
 "CATS"
-
-#' @name SantaFe.A
-#' @title Santa Fe Time Series Competition - Series A
-#' @description
-#' Univariate time series A from the Santa Fe Time Series Competition.
-#' Data Type: Laser-generated nonlinear time series. Category: Benchmark. Observations: 1,100.
-#' This benchmark dataset consists of a low-dimensional nonlinear and stationary series recorded from a Far-Infrared-Laser in a chaotic regime.
-#' Competitors were asked to predict the last 100 observations, and performance was evaluated using NMSE.
-#' @docType data
-#' @usage data(SantaFe.A)
-#' @format A data frame with one column and 1,100 rows, containing numeric time series values.
-#' @keywords datasets benchmark
-#' @references
-#' Weigend, A.S. (1993). *Time Series Prediction: Forecasting the Future and Understanding the Past*. Reading, MA: Westview Press.
-#' @source Santa Fe Time Series Competition dataset (original archive URL unavailable).
-#' @import daltoolbox
-#' @details
-#' Series A is a classic nonlinear laser dataset used to assess forecasting methods under chaotic dynamics.
-#'
-#' @examples
-#' # Load Santa Fe A series and plot
-#' data(SantaFe.A)
-#' # SantaFe.A <- loadfulldata(SantaFe.A)
-#' series <- SantaFe.A$V1
-#' ts.plot(series, ylab = "Value", xlab = "Index", main = "Santa Fe A")
-"SantaFe.A"
-
-
-#' @name SantaFe.D
-#' @title Santa Fe Time Series Competition - Series D
-#' @description
-#' Univariate time series D from the Santa Fe Time Series Competition.
-#' Data Type: Simulated nonlinear time series. Category: Benchmark. Observations: 100,500.
-#' This benchmark dataset is composed of a four-dimensional nonlinear and non-stationary series.
-#' Competitors were asked to predict the last 500 observations, and performance was evaluated using NMSE.
-#' @docType data
-#' @usage data(SantaFe.D)
-#' @format A data frame with one column and 100,500 rows, containing numeric time series values.
-#' @keywords datasets benchmark
-#' @references
-#' Weigend, A.S. (1993). *Time Series Prediction: Forecasting the Future and Understanding the Past*. Reading, MA: Westview Press.
-#' @source Santa Fe Time Series Competition dataset (original archive URL unavailable).
-#' @import daltoolbox
-#' @examples
-#' # Load Santa Fe D series and plot a subset
-#' data(SantaFe.D)
-#' # SantaFe.D <- loadfulldata(SantaFe.D)
-#' series <- SantaFe.D$V1
-#' ts.plot(series[1:2000], ylab = "Value", xlab = "Index", main = "Santa Fe D (first 2000)")
-"SantaFe.D"
 
 #' @name bioenergy
 #' @title FAOSTAT Bioenergy Database
@@ -543,3 +431,81 @@
 #' }
 "stocks"
 
+
+
+#' @name ETTh1
+#' @title ETTh1 – Electricity Transformer Temperature (Hourly)
+#' @description
+#' Multivariate hourly electricity transformer load and oil temperature dataset
+#' widely used in long-horizon and multivariate time series forecasting benchmarks.
+#' Observations: 17,420 hourly rows (30 rows in the embedded miniature), 8 columns.
+#' @docType data
+#' @usage data(ETTh1)
+#' @format A data frame with columns `date`, `HUFL`, `HULL`, `MUFL`, `MULL`,
+#' `LUFL`, `LULL`, and `OT` (oil temperature target).
+#' @keywords datasets benchmark multivariate
+#' @references
+#' Zhou, H., Zhang, S., Peng, J., Zhang, S., Li, J., Xiong, H., & Zhang, W. (2021).
+#' *Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting*.
+#' Proceedings of the AAAI Conference on Artificial Intelligence, 35(12), 11106-11115.
+#' doi:10.1609/aaai.v35i12.17325
+#' @source \url{https://github.com/zhouhaoyi/ETDataset}
+#' @import daltoolbox
+#' @examples
+#' data(ETTh1)
+#' # ETTh1 <- loadfulldata(ETTh1)
+#' head(ETTh1)
+#' ts.plot(ETTh1$OT, ylab = "Oil Temperature", xlab = "Hour", main = "ETTh1: OT")
+"ETTh1"
+
+
+#' @name Exchange
+#' @title Exchange Rate – Daily Foreign Exchange Multivariate Benchmark
+#' @description
+#' Daily exchange rates of eight foreign currencies against the US dollar
+#' (1990–2016), widely used in multivariate forecasting benchmarks.
+#' Observations: 7,588 daily rows (30 rows in the embedded miniature), 8 columns.
+#' @docType data
+#' @usage data(Exchange)
+#' @format A data frame with 8 numeric columns: `AUD`, `GBP`, `CAD`, `CHF`,
+#' `CNY`, `JPY`, `NZD`, and `SGD`.
+#' @keywords datasets benchmark multivariate finance
+#' @references
+#' Lai, G., Chang, W.-C., Yang, Y., & Liu, H. (2018). *Modeling Long- and Short-Term
+#' Temporal Patterns with Deep Neural Networks*. Proceedings of the 41st International
+#' ACM SIGIR Conference, 95-104. doi:10.1145/3209978.3210006
+#' @source \url{https://github.com/laiguokun/multivariate-time-series-data}
+#' @import daltoolbox
+#' @examples
+#' data(Exchange)
+#' # Exchange <- loadfulldata(Exchange)
+#' head(Exchange)
+#' ts.plot(Exchange$AUD, ylab = "Rate", xlab = "Day", main = "Exchange: AUD/USD")
+"Exchange"
+
+
+#' @name Tourism
+#' @title Tourism Forecasting Competition Dataset (Stratified Sample)
+#' @description
+#' Stratified sample of 90 empirical tourism demand time series (30 monthly,
+#' 30 quarterly, 30 yearly) from the Tourism Forecasting Competition (Monash Archive).
+#' @docType data
+#' @usage data(Tourism)
+#' @format A nested list with elements `monthly`, `quarterly`, and `yearly`, each
+#' containing 30 numeric series (the embedded miniature ships the first frequency).
+#' @keywords datasets benchmark
+#' @references
+#' Athanasopoulos, G., Hyndman, R. J., Song, H., & Wu, D. C. (2011). *The tourism
+#' forecasting competition*. International Journal of Forecasting, 27(3), 822-844.
+#' doi:10.1016/j.ijforecast.2010.04.009
+#'
+#' Godahewa, R., Bergmeir, C., Webb, G. I., Hyndman, R. J., & Montero-Manso, P.
+#' (2021). *Monash Time Series Forecasting Archive*. NeurIPS Datasets and Benchmarks.
+#' @source Monash Time Series Forecasting Archive (Zenodo records 4656096, 4656093, 4656103).
+#' @import daltoolbox
+#' @examples
+#' data(Tourism)
+#' # Tourism <- loadfulldata(Tourism)
+#' names(Tourism)
+#' ts.plot(Tourism$monthly[[1]], ylab = "Visitors", xlab = "Month", main = "Tourism: Monthly")
+"Tourism"

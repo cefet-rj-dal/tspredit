@@ -1,12 +1,17 @@
-Smoothing filter: Applies a default smoothing operator to attenuate high‑frequency components while preserving broader trends. Use as a baseline; for finer control consider dedicated smoothers like LOESS or splines.
 
-Note:
-- Start with the default settings; if the result under/over-smooths, consider a more tailored filter (e.g., spline with `spar`, LOWESS with `f`).
+Smoothing filter: Applies a default smoothing operator to attenuate
+high‑frequency components while preserving broader trends. Use as a
+baseline; for finer control consider dedicated smoothers like LOESS or
+splines.
 
-Objectives: This generic smoothing filter reduces short-term variation to reveal the underlying signal. It can be used as a quick denoising step when you do not need a specific smoothing family (e.g., MA, LOWESS, spline).
+Note: - Start with the default settings; if the result
+under/over-smooths, consider a more tailored filter (e.g., spline with
+`spar`, LOWESS with `f`).
 
-
-
+Objectives: This generic smoothing filter reduces short-term variation
+to reveal the underlying signal. It can be used as a quick denoising
+step when you do not need a specific smoothing family (e.g., MA, LOWESS,
+spline).
 
 ``` r
 source(url("https://raw.githubusercontent.com/cefet-rj-dal/tspredit/main/examples/seed.R"))
@@ -18,31 +23,22 @@ source(url("https://raw.githubusercontent.com/cefet-rj-dal/tspredit/main/example
 
 We load the packages required by this example.
 
-
 ``` r
 # Load packages
 library(daltoolbox)
 library(tspredit) 
 ```
 
-
 This chunk create a noisy example series.
-
 
 ``` r
 # Create a noisy example series
-data(tsd)
-y <- tsd$y
-noise <- rnorm(length(y), 0, sd(y)/10)
-spike <- rnorm(1, 0, sd(y))
-tsd$y <- tsd$y + noise
-tsd$y[10] <- tsd$y[10] + spike
-tsd$y[20] <- tsd$y[20] + spike
-tsd$y[30] <- tsd$y[30] + spike
+data(examples_tsd)
+tsd <- data.frame(x = examples_tsd$x, y = examples_tsd$noisy_spikes)
 ```
 
-We plot the data here so the effect of the next transformation can be compared visually.
-
+We plot the data here so the effect of the next transformation can be
+compared visually.
 
 ``` r
 library(ggplot2)
@@ -50,10 +46,10 @@ library(ggplot2)
 plot_ts(x=tsd$x, y=tsd$y) + theme(text = element_text(size=16))
 ```
 
-![plot of chunk unnamed-chunk-4](fig/04-smoothing-filter/unnamed-chunk-4-1.png)
+![](C:/Git/dal/tspredit/examples/filter/04-smoothing-filter_files/figure-gfm/unnamed-chunk-4-1.png)<!-- -->
 
-We now apply generic smoothing so its effect on the series can be inspected directly.
-
+We now apply generic smoothing so its effect on the series can be
+inspected directly.
 
 ``` r
 # Apply generic smoothing
@@ -67,7 +63,7 @@ y <- transform(filter, tsd$y)
 plot_ts_pred(y=tsd$y, yadj=y) + theme(text = element_text(size=16))
 ```
 
-![plot of chunk unnamed-chunk-5](fig/04-smoothing-filter/unnamed-chunk-5-1.png)
+![](C:/Git/dal/tspredit/examples/filter/04-smoothing-filter_files/figure-gfm/unnamed-chunk-5-1.png)<!-- -->
 
-References
-- T. Hastie, R. Tibshirani, and J. Friedman (2009). The Elements of Statistical Learning. Springer.
+References - T. Hastie, R. Tibshirani, and J. Friedman (2009). The
+Elements of Statistical Learning. Springer.

@@ -1,0 +1,24 @@
+## ETTh1 Hourly Multivariate Benchmark
+
+This notebook introduces `ETTh1` (Electricity Transformer Temperature, hourly), a standard multivariate benchmark for long-horizon forecasting (`date`, `HUFL`, `HULL`, `MUFL`, `MULL`, `LUFL`, `LULL`, and target `OT`).
+
+```{r}
+library(tspredit)
+library(ggplot2)
+```
+
+```{r}
+data(ETTh1)
+cat("Dataset: ETTh1\n")
+cat("Rows:", nrow(ETTh1), "\n")
+cat("Columns:", paste(names(ETTh1), collapse = ", "), "\n")
+head(ETTh1)
+```
+
+```{r}
+plot_ts(y = ETTh1$OT) + theme(text = element_text(size = 16))
+```
+
+References
+
+- Zhou, H., Zhang, S., Peng, J., Zhang, S., Li, J., Xiong, H., and Zhang, W. (2021). Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting. AAAI, 35(12), 11106-11115. doi:10.1609/aaai.v35i12.17325

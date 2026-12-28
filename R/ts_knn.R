@@ -81,7 +81,8 @@ do_fit.ts_knn <- function(obj, x, y) {
 do_predict.ts_knn <- function(obj, x) {
   #develop from FNN https://daviddalpiaz.github.io/r4sl/knn-reg.html
   x <- adjust_data.frame(x)
-  prediction <- FNN::knn.reg(train = obj$model$x, test = x, y = obj$model$y, k = obj$model$k)
+  y_vec <- if (is.data.frame(obj$model$y)) as.numeric(obj$model$y[[1]]) else as.numeric(obj$model$y)
+  prediction <- FNN::knn.reg(train = obj$model$x, test = x, y = y_vec, k = obj$model$k)
   prediction <- prediction$pred
   return(prediction)
 }

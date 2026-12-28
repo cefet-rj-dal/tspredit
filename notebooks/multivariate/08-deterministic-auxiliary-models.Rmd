@@ -27,20 +27,10 @@ section:
 - `x2`: weekend indicator
 
 ```{r}
-data(EUNITE.Loads)
-data(EUNITE.Reg)
-
-if (!is.null(attr(EUNITE.Loads, "url"))) {
-  EUNITE.Loads <- loadfulldata(EUNITE.Loads)
-}
-if (!is.null(attr(EUNITE.Reg, "url"))) {
-  EUNITE.Reg <- loadfulldata(EUNITE.Reg)
-}
-
-load_cols <- setdiff(names(EUNITE.Loads), "split")
-y <- apply(EUNITE.Loads[, load_cols, drop = FALSE], 1, max)
-x1 <- as.numeric(EUNITE.Reg$Weekday)
-x2 <- as.numeric(EUNITE.Reg$Weekday %in% c(1, 7))
+data(EUNITE)
+y <- EUNITE$load_max
+x1 <- as.numeric(EUNITE$weekday)
+x2 <- as.numeric(EUNITE$weekday %in% c(1, 7))
 
 mv <- ts_data_mv(
   data.frame(y = y, x1 = x1, x2 = x2),

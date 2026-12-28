@@ -1,0 +1,24 @@
+## Exchange Rate Daily Multivariate Benchmark
+
+This notebook introduces `Exchange`, daily exchange rates of 8 foreign currencies (`AUD`, `GBP`, `CAD`, `CHF`, `CNY`, `JPY`, `NZD`, `SGD`) against the US dollar.
+
+```{r}
+library(tspredit)
+library(ggplot2)
+```
+
+```{r}
+data(Exchange)
+cat("Dataset: Exchange\n")
+cat("Rows:", nrow(Exchange), "\n")
+cat("Columns:", paste(names(Exchange), collapse = ", "), "\n")
+head(Exchange)
+```
+
+```{r}
+plot_ts(y = Exchange$AUD) + theme(text = element_text(size = 16))
+```
+
+References
+
+- Lai, G., Chang, W.-C., Yang, Y., and Liu, H. (2018). Modeling Long- and Short-Term Temporal Patterns with Deep Neural Networks. SIGIR, 95-104. doi:10.1145/3209978.3210006

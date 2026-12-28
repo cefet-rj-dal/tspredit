@@ -14,7 +14,8 @@ About the technique
 
 Didactic goal: plug `ts_an()` and automatic PACF lag detection
 (`ts_lagmap(method = "pacf_sig")`) directly into a sliding-window
-forecasting pipeline (`ts_regsw`) with iterative multi-step feedback.
+forecasting pipeline (`ts_regsw`) on the multiplicative synthetic series
+`examples_tsd$multiplicative`.
 
 ``` r
 library(daltoolbox)
@@ -37,14 +38,14 @@ library(ggplot2)
     ## Warning: pacote 'ggplot2' foi compilado no R versão 4.5.3
 
 ``` r
-data(tsd)
+data(examples_tsd)
 ```
 
 Build sliding windows and split into train and test partitions:
 
 ``` r
-w <- ts_data(tsd$y, 10)
-samp <- ts_sample(w, test_size = 5)
+w <- ts_data(examples_tsd$multiplicative, 13)
+samp <- ts_sample(w, test_size = 12)
 io_tr <- ts_projection(samp$train)
 io_te <- ts_projection(samp$test)
 ```
@@ -67,18 +68,18 @@ model$preprocess$gear
 model$input_map$lags
 ```
 
-    ## [1] 2 1
+    ## [1] 9 7 6 5 4 3 2 1
 
-Forecast 5 steps ahead by iterative feedback and evaluate:
+Forecast 12 steps ahead by iterative feedback and evaluate:
 
 ``` r
-pred <- predict(model, x = io_te$input[1, , drop = FALSE], steps_ahead = 5)
+pred <- predict(model, x = io_te$input[1, , drop = FALSE], steps_ahead = 12)
 ev <- evaluate(model, as.vector(io_te$output), pred)
 ev$metrics
 ```
 
-    ##            mse     smape        R2
-    ## 1 0.0004614349 0.1115176 0.9960146
+    ##        mse      smape        R2
+    ## 1 2.237663 0.04527712 0.8662044
 
 Plot training series, actual test values, and multi-step predictions:
 
@@ -92,10 +93,11 @@ plot_ts_pred(y = c(as.vector(io_tr$output), as.vector(io_te$output)), yadj = adj
 
 What to observe
 
-- `ts_an()` requires no data at construction time and fits cleanly
-  inside `ts_regsw` and `ts_integtune`.
-- At each iterative feedback step, `inverse_transform()` automatically
-  enforces the causal one-step change envelope learned during `fit()`.
+- On the multiplicative series, `ts_an()` automatically selects gear
+  `"D"` (saturating divide) inside `fit()`, while
+  `ts_lagmap(method = "pacf_sig")` selects the significant causal lags.
+- At each iterative feedback step, `inverse_transform()` enforces the
+  causal one-step change envelope learned during `fit()`.
 
 References
 

@@ -30,10 +30,10 @@ A synthetic univariate time series used throughout the introductory
 didactic entry point for the package. It is intentionally simple so the reader
 can focus on the mechanics of sliding windows, train/test splitting,
 preprocessing, and prediction workflows before moving to larger benchmark
-collections documented in \code{R/tspredbench.R}, including \code{EUNITE.Loads},
-\code{EUNITE.Reg}, \code{EUNITE.Temp}, \code{ipeadata.d}, \code{ipeadata.m}, \code{NN3}, \code{NN5},
-\code{CATS}, \code{SantaFe.A}, \code{SantaFe.D}, \code{bioenergy}, \code{climate}, \code{emissions},
-\code{fertilizers}, \code{gdp}, \code{m1}, \code{m3}, \code{m4}, \code{pesticides}, and \code{stocks}.
+collections documented in \code{R/tspredbench.R}, including \code{ETTh1}, \code{EUNITE},
+\code{Exchange}, \code{Tourism}, \code{ipeadata.d}, \code{ipeadata.m}, \code{NN3}, \code{NN5}, \code{CATS},
+\code{bioenergy}, \code{climate}, \code{emissions}, \code{fertilizers}, \code{gdp}, \code{m1}, \code{m3}, \code{m4},
+\code{pesticides}, and \code{stocks}.
 }
 \examples{
 # Load dataset and inspect the first rows
